@@ -3,6 +3,7 @@
 import json
 import logging
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
@@ -715,7 +716,8 @@ def _forecast_by_zone(forecast):
     return series
 
 
-def format_busyness_context(predictions, forecast=None, zone_names=None, focus_zone_ids=None):
+def format_busyness_context(predictions, forecast=None, zone_names=None, focus_zone_ids=None,
+                            mentioned_zone_ids=None):
     """Format busyness predictions + forecast into text for the LLM prompt.
 
     Parameters
@@ -730,6 +732,8 @@ def format_busyness_context(predictions, forecast=None, zone_names=None, focus_z
     focus_zone_ids : iterable | None
         Zone IDs for the requested neighbourhood, highlighted first and given a
         short hourly forecast.
+    mentioned_zone_ids : iterable | None
+        Zone IDs of the venues being discussed, listed without a forecast.
 
     Returns
     -------
@@ -756,6 +760,13 @@ def format_busyness_context(predictions, forecast=None, zone_names=None, focus_z
     if focus_present:
         parts.append("  Requested area:")
         for zone_id, score in sorted(focus_present, key=lambda kv: kv[1], reverse=True):
+            parts.append(line("    ", zone_id, score))
+
+    mentioned = {str(z) for z in (mentioned_zone_ids or ())} - focus
+    mentioned_present = [(z, s) for z, s in predictions.items() if str(z) in mentioned]
+    if mentioned_present:
+        parts.append("  Areas of the venues being discussed:")
+        for zone_id, score in sorted(mentioned_present, key=lambda kv: kv[1], reverse=True):
             parts.append(line("    ", zone_id, score))
 
     # Keep it compact: list all when small, else the top 5 busiest and bottom 3.
@@ -793,11 +804,12 @@ def format_busyness_context(predictions, forecast=None, zone_names=None, focus_z
     return "\n".join(parts)
 
 
-def build_busyness_context(location_filter=None):
+def build_busyness_context(location_filter=None, mentioned_text=""):
     """Fetch and format busyness context for RAG prompt injection.
 
     When *location_filter* names a neighbourhood, that zone is highlighted and
-    its hourly forecast is included.
+    its hourly forecast is included. Zones named in *mentioned_text* are listed
+    too, so the model can compare the venues it recommends.
     """
     report = fetch_busyness_report()
     if not report:
@@ -819,7 +831,23 @@ def build_busyness_context(location_filter=None):
         forecast=report.get("forecast"),
         zone_names=names,
         focus_zone_ids=focus_zone_ids,
+        mentioned_zone_ids=_zones_named_in(mentioned_text, names),
     )
+
+
+def _zones_named_in(text, zone_names):
+    """IDs of the zones named in *text*, matching the longest name first.
+
+    Longest first so "Central Harlem North" does not also count as
+    "Central Harlem".
+    """
+    remaining = str(text or "").lower()
+    found = set()
+    for zone_id, name in sorted((zone_names or {}).items(), key=lambda kv: -len(kv[1])):
+        if name and name.lower() in remaining:
+            found.add(str(zone_id))
+            remaining = remaining.replace(name.lower(), " ")
+    return found
 
 
 # ---------------------------------------------------------------------------
@@ -1026,15 +1054,24 @@ _ASKS_ABOUT_CROWDS_RE = re.compile(
 )
 
 
-def _resolve_busyness_context(busyness_context, location_filter):
-    """The given busyness context, or a freshly fetched one when it is ``None``."""
+def _resolve_busyness_context(busyness_context, location_filter, citations=None,
+                              previous_responses=None):
+    """The given busyness context, or a freshly fetched one when it is ``None``.
+
+    Covers the requested neighbourhood, the areas of the retrieved venues, and
+    areas named in the last answer, which a follow-up often refers back to.
+    """
     if busyness_context is not None:
         return busyness_context
-    # Highlight the requested neighbourhood when known. Keep the zero-arg call
-    # when there is no filter so callers/tests can patch it.
+    mentioned = [str(c.get("zone") or "") for c in citations or []]
+    mentioned += [str(r) for r in (previous_responses or [])[-1:] if r]
+    # Only pass what is known, so callers/tests can patch a zero-arg function.
+    kwargs = {}
     if location_filter:
-        return build_busyness_context(location_filter=location_filter)
-    return build_busyness_context()
+        kwargs["location_filter"] = location_filter
+    if any(mentioned):
+        kwargs["mentioned_text"] = "\n".join(mentioned)
+    return build_busyness_context(**kwargs)
 
 
 def _busyness_section(template, busyness_context, query):
@@ -1099,7 +1136,8 @@ def build_chat_messages(
         )
 
     # ---- Resolve busyness context ------------------------------------------
-    busyness_context = _resolve_busyness_context(busyness_context, location_filter)
+    busyness_context = _resolve_busyness_context(
+        busyness_context, location_filter, citations, previous_responses)
 
     # ---- Load prompt template ------------------------------------------------
     if template is None:
@@ -1150,6 +1188,33 @@ def build_chat_messages(
     return messages, citations
 
 
+_RETRY_STATUSES = {429, 502, 503, 504}
+
+# One shared session, so requests reuse open connections. Opening a new one per
+# request is slower, and a burst of them was refused by the host in testing.
+_chat_session = requests.Session()
+_RETRY_DELAY_SECONDS = 0.5
+
+
+def _post_chat_request(http, **kwargs):
+    """POST to the chat API, retrying once after a dropped connection or a
+    temporary server error. Timeouts are not retried: the user has already waited.
+    """
+    post = _chat_session.post if http is requests else http.post
+    try:
+        response = post(CHAT_API_URL, **kwargs)
+        if getattr(response, "status_code", None) not in _RETRY_STATUSES:
+            return response
+        reason = f"status {response.status_code}"
+    except requests.exceptions.ConnectionError as exc:
+        if isinstance(exc, requests.exceptions.Timeout):
+            raise
+        reason = type(exc).__name__
+    logger.warning("Chat API request failed (%s); retrying once", reason)
+    time.sleep(_RETRY_DELAY_SECONDS)
+    return post(CHAT_API_URL, **kwargs)
+
+
 def huggingface_chat_api_call(messages, model=None, requests_module=None, max_tokens=400, timeout=30, temperature=0.4):
     """Make a call to the Hugging Face chat completions API.
 
@@ -1185,7 +1250,7 @@ def huggingface_chat_api_call(messages, model=None, requests_module=None, max_to
 
     logger.info("Making request to Hugging Face API...")
     try:
-        response = http.post(CHAT_API_URL, headers=headers, json=payload, timeout=timeout)
+        response = _post_chat_request(http, headers=headers, json=payload, timeout=timeout)
         response.raise_for_status()
         logger.info("Successfully received response from Hugging Face API.")
         return response.json()
@@ -1242,8 +1307,8 @@ def _stream_hf_response(messages, model=None, requests_module=None, max_tokens=4
 
     logger.info("Making streaming request to Hugging Face API...")
     try:
-        response = http.post(
-            CHAT_API_URL, headers=headers, json=payload,
+        response = _post_chat_request(
+            http, headers=headers, json=payload,
             timeout=timeout, stream=True,
         )
         response.raise_for_status()
@@ -1447,7 +1512,9 @@ def stream_chat_response(
         retrieval_start = _time.perf_counter()
 
         # Reformulate for retrieval when history exists.
-        search_query = reformulate_query(
+        listed_venues = find_listed_venues(
+            query, previous_questions, previous_responses, search_helper)
+        search_query = query if listed_venues else reformulate_query(
             query, previous_questions, previous_responses, hf_call=hf_call,
         )
         if search_query != query:
@@ -1457,9 +1524,12 @@ def stream_chat_response(
             )
 
         # Build retrieval context.
-        retrieval_context, citations = build_retrieval_context(
-            search_query, search_helper=search_helper, location_filter=location_filter,
-        )
+        if listed_venues:
+            retrieval_context, citations = format_retrieval_context(listed_venues)
+        else:
+            retrieval_context, citations = build_retrieval_context(
+                search_query, search_helper=search_helper, location_filter=location_filter,
+            )
         candidates = len(citations)
         retrieval_elapsed = _time.perf_counter() - retrieval_start
         logger.info(
@@ -1484,7 +1554,8 @@ def stream_chat_response(
             return
 
         # Build chat messages with ORIGINAL query in user prompt.
-        busyness_context = _resolve_busyness_context(busyness_context, location_filter)
+        busyness_context = _resolve_busyness_context(
+            busyness_context, location_filter, citations, previous_responses)
         messages, _ = build_chat_messages(
             query=query,
             previous_questions=previous_questions,
@@ -1604,7 +1675,10 @@ def stream_chat_response(
 # Inline citation parsing (S05)
 # ---------------------------------------------------------------------------
 
-_INLINE_CITATION_RE = __import__("re").compile(r"(?<=[a-zA-Z])[ \t]?\[([1-9]\d?)\](?=\s|[.,!?;:]|$)")
+# Markers may sit inside or after bold text ("**Attaboy [5]**", "**Attaboy** [5]")
+# and may be grouped ("[1, 2]").
+_INLINE_CITATION_RE = re.compile(
+    r"(?<=[\w*)])[ \t]?\[([1-9]\d?(?:\s*,\s*[1-9]\d?)*)\](?=[\s.,!?;:*)]|$)")
 
 
 _GUEST_QUOTE_RE = re.compile(
@@ -1647,6 +1721,12 @@ def correct_generated_answer(text, retrieval_context, citations):
     return _CITATION_MARKER_RE.sub(renumber, text)
 
 
+def _cited_numbers(text, citation_count):
+    """Valid citation numbers in *text*, in order, with grouped ones split."""
+    numbers = [int(n) for group in _INLINE_CITATION_RE.findall(text) for n in group.split(",")]
+    return [n for n in numbers if 1 <= n <= citation_count]
+
+
 def parse_inline_citations(response_text, citations):
     """Extract [N] markers from LLM response text and append a footnote block.
 
@@ -1678,8 +1758,7 @@ def parse_inline_citations(response_text, citations):
     cite_count = len(citations)
 
     # Find all [N] markers and deduplicate.
-    raw_matches = [int(n) for n in _INLINE_CITATION_RE.findall(response_text)]
-    valid_indices = sorted(set(n for n in raw_matches if 1 <= n <= cite_count))
+    valid_indices = sorted(set(_cited_numbers(response_text, cite_count)))
 
     if not valid_indices:
         # No valid markers → pass through (out-of-range markers survive
@@ -1705,7 +1784,8 @@ def _zone_matches_location_filter(zone, location_filter):
     normalized_filter = str(location_filter or "").strip().lower()
     if not normalized_zone or not normalized_filter:
         return True
-    return normalized_zone == normalized_filter or normalized_filter in normalized_zone
+    # Same sub-areas as search: Lincoln Square counts as the Upper West Side.
+    return any(term in normalized_zone for term in _expand_zone_filter(normalized_filter))
 
 
 def append_location_corrections(response_text, citations, location_filter):
@@ -1713,11 +1793,7 @@ def append_location_corrections(response_text, citations, location_filter):
     if not response_text or not citations or not location_filter:
         return response_text
 
-    cited_numbers = [
-        int(number)
-        for number in _INLINE_CITATION_RE.findall(response_text)
-        if 1 <= int(number) <= len(citations)
-    ]
+    cited_numbers = _cited_numbers(response_text, len(citations))
     if not cited_numbers:
         return response_text
 
@@ -1976,6 +2052,38 @@ REFORMULATION_SYSTEM_PROMPT = (
 )
 
 
+_SOURCE_LINE_RE = re.compile(r"^\[\d+\] (?P<name>.+?) — (?P<details>.+)$", re.MULTILINE)
+
+
+def find_listed_venues(query, previous_questions, previous_responses, search_helper):
+    """Venues from the last answer, when *query* asks about "those" venues.
+
+    A fresh search for "which of those is the cheapest?" returns different
+    venues. The last answer's source list says which ones the user means.
+    Returns ``[]`` when that does not apply, so callers search as usual.
+    """
+    if search_helper is None or not previous_responses:
+        return []
+    if not _is_venue_follow_up(query, previous_questions):
+        return []
+    body, _, sources = str(previous_responses[-1]).partition("**Sources:**")
+    venues = []
+    for match in list(_SOURCE_LINE_RE.finditer(sources))[:5]:
+        name, details = match["name"].strip(), match["details"]
+        found = search_helper(name, limit=5, location_filter=None)
+        if not isinstance(found, list):
+            return []
+        venue = next(
+            (v for v in found
+             if v.get("name") == name and str(v.get("address") or "") in details),
+            None,
+        )
+        if venue is not None:
+            venues.append(venue)
+    # In the order the answer mentioned them, for "the second one".
+    return sorted(venues, key=lambda v: body.find(v["name"]) % (len(body) + 1))
+
+
 def reformulate_query(current_query, previous_questions, previous_responses, hf_call=None):
     """Rewrite a context-dependent follow-up into a self-contained retrieval query.
 
@@ -2197,7 +2305,9 @@ def get_ai_response_with_metadata(
 
         # Reformulate for retrieval when history exists
         reformulation_code = None
-        search_query = reformulate_query(
+        listed_venues = find_listed_venues(
+            query, previous_questions, previous_responses, search_helper)
+        search_query = query if listed_venues else reformulate_query(
             query, previous_questions, previous_responses, hf_call=hf_call,
         )
         if search_query != query:
@@ -2207,9 +2317,12 @@ def get_ai_response_with_metadata(
             )
 
         # ---- Build retrieval context with reformulated query ------------
-        retrieval_context, citations = build_retrieval_context(
-            search_query, search_helper=search_helper, location_filter=location_filter,
-        )
+        if listed_venues:
+            retrieval_context, citations = format_retrieval_context(listed_venues)
+        else:
+            retrieval_context, citations = build_retrieval_context(
+                search_query, search_helper=search_helper, location_filter=location_filter,
+            )
 
         # Determine mode and fallback from search result metadata.
         # The search_helper wraps the SearchService; we check degradation
@@ -2248,7 +2361,8 @@ def get_ai_response_with_metadata(
             )
 
         # ---- Build chat messages with ORIGINAL query in user prompt -----
-        busyness_context = _resolve_busyness_context(busyness_context, location_filter)
+        busyness_context = _resolve_busyness_context(
+            busyness_context, location_filter, citations, previous_responses)
         messages, _ = build_chat_messages(
             query=query,
             previous_questions=previous_questions,

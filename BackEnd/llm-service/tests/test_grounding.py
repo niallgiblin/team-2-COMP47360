@@ -145,3 +145,96 @@ def test_follow_ups_about_listed_venues_are_not_refused(
     monkeypatch.setattr(scope_gate, "classify",
                         lambda *a, **k: scope_gate.LocalScope(action, 0.1, reason))
     assert cs._local_scope_decision(query, history).action == expected
+
+
+def test_crowd_data_covers_the_venues_and_the_last_answer(monkeypatch):
+    names = {"41": "Central Harlem", "42": "Central Harlem North", "79": "East Village",
+             **{str(i): f"Filler {i}" for i in range(1, 12)}}
+    scores = {"41": 0.65, "42": 0.5, "79": 0.55, **{str(i): 0.01 * i if i > 5 else 0.9 for i in range(1, 12)}}
+    monkeypatch.setattr(cs, "fetch_busyness_report", lambda: {"predictions": scores})
+    monkeypatch.setattr(cs, "_load_zone_names", lambda: names)
+    north_only = cs._resolve_busyness_context(None, None, [{"zone": "Central Harlem North"}], [])
+    assert "Central Harlem North: 0.50" in north_only
+    assert "Central Harlem: 0.65" not in north_only and "East Village" not in north_only
+    both = cs._resolve_busyness_context(
+        None, None, [{"zone": "Central Harlem North"}], ["old: East Village", "Central Harlem is busy."])
+    assert "Central Harlem: 0.65 (busy)" in both and "East Village" not in both
+
+
+LAST_ANSWER = (
+    "Try Shrine [4] or Bills Place [2].\n\n---\n**Sources:**\n"
+    "[2] Bills Place — Night Club, Bar in Central Harlem North — 148 W 133rd St\n"
+    "[4] Shrine — Restaurant, Bar in Central Harlem North — 2271 7th Ave"
+)
+CATALOG = [
+    {"id": 1, "name": "Bills Place", "address": "9 Other St"},
+    {"id": 2, "name": "Bills Place", "address": "148 W 133rd St"},
+    {"id": 3, "name": "Shrine", "address": "2271 7th Ave"},
+]
+
+
+def _by_name(query, limit=5, location_filter=None):
+    return [v for v in CATALOG if v["name"] == query]
+
+
+def test_which_of_those_uses_the_venues_just_listed():
+    listed = cs.find_listed_venues("which of those is the cheapest?", ["jazz"], [LAST_ANSWER], _by_name)
+    assert [v["id"] for v in listed] == [3, 2]  # right branch, in the order mentioned
+    assert cs.find_listed_venues("cocktail bars in SoHo", ["jazz"], [LAST_ANSWER], _by_name) == []
+    assert cs.find_listed_venues("which of those is the cheapest?", ["jazz"], ["no list"], _by_name) == []
+
+
+def test_follow_up_answer_is_built_from_the_listed_venues(monkeypatch):
+    prompts = []
+
+    def fake_model(messages, **kwargs):
+        prompts.append(messages)
+        return {"choices": [{"message": {"content": "Shrine [1] is cheapest."}}]}
+
+    monkeypatch.setattr(cs, "resolve_scope_decision", lambda *a, **k: None)
+    monkeypatch.setattr(cs, "resolve_answer_verification", lambda *a: None)
+    result = cs.get_ai_response_with_metadata(
+        "which of those is the cheapest?", ["jazz"], previous_responses=[LAST_ANSWER],
+        search_helper=_by_name, hf_call=fake_model, busyness_context=cs.NO_BUSYNESS_MESSAGE)
+    assert len(prompts) == 1  # no rewrite call needed
+    assert "Shrine" in prompts[0][0]["content"] and "Shrine [1]" in result.text
+
+
+@pytest.mark.parametrize("first, calls", [
+    (cs.requests.exceptions.ConnectionError("dropped"), 2), (503, 2), (200, 1), (400, 1),
+    (cs.requests.exceptions.ReadTimeout("slow"), 1), (cs.requests.exceptions.ConnectTimeout("slow"), 1),
+])
+def test_chat_request_is_retried_once_for_temporary_failures(monkeypatch, first, calls):
+    from types import SimpleNamespace
+
+    made = []
+
+    def post(url, **kwargs):
+        made.append(url)
+        if len(made) == 1 and isinstance(first, Exception):
+            raise first
+        return SimpleNamespace(status_code=first if len(made) == 1 else 200)
+
+    monkeypatch.setattr(cs.time, "sleep", lambda seconds: None)
+    try:
+        cs._post_chat_request(SimpleNamespace(post=post), timeout=1)
+    except cs.requests.exceptions.Timeout:
+        pass
+    assert len(made) == calls
+
+
+@pytest.mark.parametrize("text, listed", [
+    ("**Attaboy [2]** is good.", [2]), ("**Attaboy** [2] is good.", [2]),
+    ("es BAR [1, 2]: cozy.", [1, 2]), ("Attaboy [2].", [2]), ("Pier 57 [1] is open", [1]),
+    ("Attaboy [9] and nothing else", []), ("see [2](http://x.test)", []),
+])
+def test_source_list_covers_bold_and_grouped_citations(text, listed):
+    cites = [{"name": "One", "snippet": "a"}, {"name": "Two", "snippet": "b"}]
+    sources = cs.parse_inline_citations(text, cites).partition("**Sources:**")[2]
+    assert [n for n in (1, 2, 9) if f"[{n}] " in sources] == listed
+
+
+def test_area_corrections_accept_sub_areas_and_grouped_citations():
+    cites = [{"name": "One", "zone": "Lincoln Square East"}, {"name": "Two", "zone": "SoHo"}]
+    fixed = cs.append_location_corrections("**One [1, 2]** is nice.", cites, "upper west side")
+    assert "Two [2] is in SoHo" in fixed and "One [1] is in" not in fixed
