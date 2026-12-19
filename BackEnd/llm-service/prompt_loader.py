@@ -37,6 +37,9 @@ class PromptTemplate(TypedDict):
     metadata: PromptTemplateMetadata
     system_template: str
     user_template: str
+    # Optional: how to present busyness data, and what to say without it.
+    busyness_template: str
+    busyness_missing_template: str
 
 
 # ---------------------------------------------------------------------------
@@ -54,7 +57,7 @@ class PromptLoadError(Exception):
 # ---------------------------------------------------------------------------
 
 _PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
-DEFAULT_TEMPLATE_PATH = _PROMPTS_DIR / "rag-v1.5.yaml"
+DEFAULT_TEMPLATE_PATH = _PROMPTS_DIR / "rag-v1.6.yaml"
 
 # ---------------------------------------------------------------------------
 # Required top-level keys and metadata sub-keys
@@ -174,4 +177,6 @@ def load_prompt_template(path: str | Path | None = None) -> PromptTemplate:
         ),
         system_template=str(data["system_template"]),
         user_template=str(data["user_template"]),
+        busyness_template=str(data.get("busyness_template") or ""),
+        busyness_missing_template=str(data.get("busyness_missing_template") or ""),
     )

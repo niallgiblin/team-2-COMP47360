@@ -261,7 +261,7 @@ class TestFormatRetrievalContext:
         assert "A cozy spot" in ctx
         assert "Busy on weekends" in ctx
         assert "trendy, cocktails" in ctx
-        assert "1200" in ctx  # num_reviews
+        assert "1200" not in ctx  # catalog review counts do not match Google
 
 
 # ---------------------------------------------------------------------------

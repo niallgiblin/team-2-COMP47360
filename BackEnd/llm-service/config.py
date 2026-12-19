@@ -78,7 +78,7 @@ CROSS_ENCODER_ENABLED = os.getenv(
 CROSS_ENCODER_MODEL_NAME = os.getenv(
     "CROSS_ENCODER_MODEL_NAME", "cross-encoder/ms-marco-MiniLM-L6-v2"
 )
-CROSS_ENCODER_OVERFETCH_MULTIPLIER = _env_int("CROSS_ENCODER_OVERFETCH_MULTIPLIER", 3)
+CROSS_ENCODER_OVERFETCH_MULTIPLIER = _env_int("CROSS_ENCODER_OVERFETCH_MULTIPLIER", 6)
 
 # --- Query expansion ---
 QUERY_EXPANSION_ENABLED = os.getenv(
@@ -111,8 +111,15 @@ TYPESAFE_API_URL = os.getenv(
     "TYPESAFE_API_URL", "https://api.typesafe.ai/v1/systemone"
 )
 JEV_MODEL = os.getenv("JEV_MODEL", "jev-latest")
-JEV_TIMEOUT_SECONDS = _env_int("JEV_TIMEOUT_SECONDS", 8)
-JEV_MAX_RETRIES = _env_int("JEV_MAX_RETRIES", 2)
+# Measured in September: median 0.66 s, 95th percentile 0.9 s. The answer is already on screen
+# while the guardrail runs, so give up early rather than hold it.
+JEV_TIMEOUT_SECONDS = _env_int("JEV_TIMEOUT_SECONDS", 3)
+JEV_MAX_RETRIES = _env_int("JEV_MAX_RETRIES", 1)
+# Ceiling for one decision, retries and waits included.
+JEV_BUDGET_SECONDS = float(os.getenv("JEV_BUDGET_SECONDS", "4"))
+# After this many failures in a row, skip Jev for the cooldown period.
+JEV_BREAKER_FAILURES = _env_int("JEV_BREAKER_FAILURES", 3)
+JEV_BREAKER_COOLDOWN_SECONDS = float(os.getenv("JEV_BREAKER_COOLDOWN_SECONDS", "30"))
 # Runtime faithfulness guardrail: verify generated venue claims against the
 # retrieved context before returning, replacing ungrounded answers with the
 # citation-backed fallback. Only active when JEV_ENABLED is also true.
@@ -120,20 +127,26 @@ JEV_GUARDRAIL_ENABLED = os.getenv(
     "JEV_GUARDRAIL_ENABLED", "true"
 ).lower() in {"1", "true", "yes"}
 # Calibrated abstention: decide whether the retrieved candidates can plausibly
-# answer the query before generating, instead of relying on a raw similarity
-# cutoff or the prompt rule. Only active when JEV_ENABLED is also true.
+# answer the query before generating. Only active when JEV_ENABLED is also true.
+# Off by default: it adds a network call before the first word and measured no better
+# than a similarity cutoff. The scope gate handles refusals instead.
 JEV_ABSTENTION_ENABLED = os.getenv(
-    "JEV_ABSTENTION_ENABLED", "true"
+    "JEV_ABSTENTION_ENABLED", "false"
 ).lower() in {"1", "true", "yes"}
 # Abstain when P(answerable) < threshold or P(out_of_scope) >= threshold.
 JEV_ABSTENTION_THRESHOLD = float(os.getenv("JEV_ABSTENTION_THRESHOLD", "0.5"))
 
 # --- Out-of-scope / abuse cap (pre-retrieval Jev gate) ---
 # Classifies the message as in-catalog, off-topic, or harmful and returns a
-# scoped refusal before retrieval/generation. Off by default (backward
-# compatible); enabled in Compose for the deployed assistant.
+# scoped refusal before retrieval/generation. Off by default: the local gate
+# below does this in ~22 ms with no network call. Jev's is somewhat more accurate.
 CHAT_SCOPE_GATE_ENABLED = os.getenv(
     "CHAT_SCOPE_GATE_ENABLED", "false"
+).lower() in {"1", "true", "yes"}
+# Local scope gate (scope_gate.py). Needs no API key. Used whenever the Jev gate
+# gives no decision: switched off, no key, or an outage.
+LOCAL_SCOPE_GATE_ENABLED = os.getenv(
+    "LOCAL_SCOPE_GATE_ENABLED", "true"
 ).lower() in {"1", "true", "yes"}
 # Decline as off-topic only when the gate is confident the message is not a
 # Manhattan-venue request (conservative: avoid over-declining legitimate asks).
@@ -141,14 +154,15 @@ CHAT_SCOPE_OFFTOPIC_THRESHOLD = float(os.getenv("CHAT_SCOPE_OFFTOPIC_THRESHOLD",
 # Decline as harmful at/above this probability.
 CHAT_SCOPE_HARMFUL_THRESHOLD = float(os.getenv("CHAT_SCOPE_HARMFUL_THRESHOLD", "0.5"))
 
-# Guardrail tiers. A fabricated venue (or a severe unsupported detail) replaces
-# the answer with the grounded venue list; milder issues keep the answer and
-# append a caveat. See docs/JEV_INTEGRATION.md "A/B result".
+# Guardrail tiers. A fabricated venue replaces the answer with the grounded
+# venue list. Otherwise each sentence is checked, and any at or above the
+# sentence threshold is quoted in a note under the answer. The replace threshold
+# covers an answer judged badly unsupported when no single sentence stands out.
 JEV_GUARDRAIL_REPLACE_THRESHOLD = float(
     os.getenv("JEV_GUARDRAIL_REPLACE_THRESHOLD", "0.8")
 )
-JEV_GUARDRAIL_CAVEAT_THRESHOLD = float(
-    os.getenv("JEV_GUARDRAIL_CAVEAT_THRESHOLD", "0.5")
+JEV_GUARDRAIL_SENTENCE_THRESHOLD = float(
+    os.getenv("JEV_GUARDRAIL_SENTENCE_THRESHOLD", "0.7")
 )
 
 # Search-query composition. When the route supplies a Jev QueryAnalysis, the

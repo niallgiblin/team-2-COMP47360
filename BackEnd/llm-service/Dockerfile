@@ -12,6 +12,12 @@ RUN apt-get update && apt-get install -y \
 
 # Copy and install the committed requirements.txt lock file
 COPY requirements.in requirements.txt ./
+# PyPI's Linux PyTorch pulls in NVIDIA packages this CPU-only service cannot use.
+# Install the pinned version from PyTorch's CPU index first; the next step then
+# finds it already satisfied.
+RUN pip install --no-cache-dir --timeout=100 --no-deps \
+    --index-url https://download.pytorch.org/whl/cpu \
+    "$(grep -E '^torch==' requirements.txt)"
 RUN pip install --no-cache-dir --timeout=100 -r requirements.txt
 
 # --- Final Stage ---
@@ -29,7 +35,7 @@ COPY --from=builder /usr/local/lib/python3.11/site-packages/ /usr/local/lib/pyth
 COPY --from=builder /usr/local/bin/ /usr/local/bin/
 
 # Copy application modules into the container
-COPY app.py config.py cache_policy.py chat_service.py search_service.py loader.py dto.py prompt_loader.py google_places.py query_expander.py bm25_index.py observability.py eval_service.py jev_service.py ./
+COPY app.py config.py cache_policy.py chat_service.py search_service.py loader.py dto.py prompt_loader.py google_places.py query_expander.py bm25_index.py observability.py eval_service.py jev_service.py scope_gate.py ./
 COPY retrieval/ ./retrieval/
 COPY venue_corpus/ ./venue_corpus/
 COPY prompts/ ./prompts/

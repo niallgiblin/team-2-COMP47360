@@ -34,7 +34,7 @@ def test_load_shipped_template_succeeds():
     template = load_prompt_template()
 
     assert isinstance(template, dict)
-    assert template["version"] == "1.5"
+    assert template["version"] == "1.6"
     assert isinstance(template["metadata"], dict)
     assert template["metadata"]["corpus_version"] == "v1"
     # model may vary; just check it's a non-empty string

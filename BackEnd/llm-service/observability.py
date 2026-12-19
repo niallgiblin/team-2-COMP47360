@@ -155,7 +155,7 @@ JEV_LATENCY_SECONDS = Histogram(
 
 # Pre-initialize the query-analysis decision so dashboards never see an
 # empty series before first traffic.
-for _jev_status in ("success", "fallback", "timeout", "error", "disabled"):
+for _jev_status in ("success", "fallback", "timeout", "error", "disabled", "circuit_open"):
     JEV_REQUESTS_TOTAL.labels(decision="query_analysis", status=_jev_status)
     JEV_REQUESTS_TOTAL.labels(decision="answer_verification", status=_jev_status)
     JEV_REQUESTS_TOTAL.labels(decision="eval_judge", status=_jev_status)

@@ -19,8 +19,11 @@ API reference: https://docs.typesafe.ai/api
 
 from __future__ import annotations
 
+import json
 import logging
 import os
+import re
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Mapping, Sequence
@@ -33,11 +36,105 @@ DEFAULT_API_URL = "https://api.typesafe.ai/v1/systemone"
 DEFAULT_MODEL = "jev-latest"
 
 # TypeSafe returns these retryable status codes; back off per the docs.
-_RETRYABLE_STATUS = {429, 529}
+_RETRYABLE_STATUS = {429, 500, 502, 503, 504, 529}
 
 
 class JevError(Exception):
     """Raised internally when a Jev call cannot be completed."""
+
+
+class JevRequestError(JevError):
+    """This one request was refused as invalid. Jev itself is up."""
+
+
+class JevCircuitOpen(JevError):
+    """Raised without a network call while Jev is considered down."""
+
+
+def _failure_status(exc: Exception) -> str:
+    """Metric label for a failed call."""
+    if isinstance(exc, JevCircuitOpen):
+        return "circuit_open"
+    return "timeout" if "timeout" in str(exc).lower() else "error"
+
+
+class CircuitBreaker:
+    """Skip Jev for a while after repeated failures.
+
+    Without it, an outage makes every chat wait out the full budget. One call
+    is let through after the cooldown; its result closes or re-opens the
+    circuit. State is per process.
+    """
+
+    def __init__(self, failures: int, cooldown: float, clock: Callable[[], float] = time.monotonic):
+        self._limit = max(1, failures)
+        self._cooldown = cooldown
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._count = 0
+        self._retry_at: float | None = None
+
+    @property
+    def is_open(self) -> bool:
+        return self._retry_at is not None
+
+    def allow(self) -> bool:
+        with self._lock:
+            if self._retry_at is None:
+                return True
+            if self._clock() < self._retry_at:
+                return False
+            # Let this caller test the service; hold the others back meanwhile.
+            self._retry_at = self._clock() + self._cooldown
+            return True
+
+    def record(self, ok: bool) -> None:
+        with self._lock:
+            if ok:
+                if self._retry_at is not None:
+                    logger.info("jev_service: Jev is responding again")
+                self._count, self._retry_at = 0, None
+                return
+            self._count += 1
+            if self._count >= self._limit:
+                if self._retry_at is None:
+                    logger.error(
+                        "jev_service: %d failures in a row; skipping Jev for %.0fs",
+                        self._count, self._cooldown,
+                    )
+                self._retry_at = self._clock() + self._cooldown
+
+
+_breaker: CircuitBreaker | None = None
+_local = threading.local()
+
+
+def _shared_breaker() -> CircuitBreaker:
+    global _breaker
+    if _breaker is None:
+        from config import JEV_BREAKER_COOLDOWN_SECONDS, JEV_BREAKER_FAILURES
+
+        _breaker = CircuitBreaker(JEV_BREAKER_FAILURES, JEV_BREAKER_COOLDOWN_SECONDS)
+    return _breaker
+
+
+def _pooled_post(url: str, **kwargs: Any) -> Any:
+    """POST on a per-thread session, so repeat calls reuse the connection."""
+    session = getattr(_local, "session", None)
+    if session is None:
+        session = _local.session = requests.Session()
+    return session.post(url, **kwargs)
+
+
+def health() -> dict:
+    """Jev status for ``/health``. Makes no network call."""
+    from config import JEV_ENABLED
+
+    return {
+        "enabled": JEV_ENABLED,
+        "key_configured": JevClient().available,
+        "circuit_open": _breaker is not None and _breaker.is_open,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -82,10 +179,14 @@ class JevClient:
     timeout : int | None
         Per-request timeout in seconds.
     max_retries : int | None
-        Number of retries for 429/529 and transient network errors.
+        Number of retries for 429/5xx and transient network errors.
+    budget : float | None
+        Ceiling in seconds for one ``system_one`` call, retries included.
+    breaker : CircuitBreaker | None
+        Defaults to the shared one, or none when *transport* is injected.
     transport : callable | None
         Injection point mirroring ``hf_call``: ``(url, headers, json, timeout)
-        -> response-like``. When ``None``, ``requests.post`` is used.
+        -> response-like``. When ``None``, a pooled ``requests`` session is used.
     """
 
     def __init__(
@@ -96,15 +197,21 @@ class JevClient:
         timeout: int | None = None,
         max_retries: int | None = None,
         transport: Callable[..., Any] | None = None,
+        budget: float | None = None,
+        breaker: CircuitBreaker | None = None,
     ):
+        import config
+
         self.api_key = api_key if api_key is not None else os.getenv("TYPESAFE_API_KEY", "")
         self.api_url = (api_url or os.getenv("TYPESAFE_API_URL") or DEFAULT_API_URL).rstrip("/")
         self.model = model or os.getenv("JEV_MODEL") or DEFAULT_MODEL
-        self.timeout = int(timeout if timeout is not None else os.getenv("JEV_TIMEOUT_SECONDS", 8))
+        self.timeout = float(timeout if timeout is not None else config.JEV_TIMEOUT_SECONDS)
         self.max_retries = int(
-            max_retries if max_retries is not None else os.getenv("JEV_MAX_RETRIES", 2)
+            max_retries if max_retries is not None else config.JEV_MAX_RETRIES
         )
-        self._transport = transport or requests.post
+        self.budget = float(budget if budget is not None else config.JEV_BUDGET_SECONDS)
+        self._transport = transport or _pooled_post
+        self._breaker = breaker or (_shared_breaker() if transport is None else None)
 
     @property
     def available(self) -> bool:
@@ -123,13 +230,28 @@ class JevClient:
         Raises
         ------
         JevError
-            On missing key, exhausted retries, or a malformed response.
+            On missing key, exhausted retries or budget, an open circuit, or
+            a malformed or incomplete response.
         """
         if not self.available:
             raise JevError("TYPESAFE_API_KEY is not configured")
 
         if not questions:
             raise JevError("at least one question is required")
+
+        if self._breaker is not None and not self._breaker.allow():
+            raise JevCircuitOpen("Jev skipped after repeated failures")
+        try:
+            answers = self._call(state, questions, model)
+        except Exception as exc:
+            if self._breaker is not None:
+                self._breaker.record(isinstance(exc, JevRequestError))
+            raise
+        if self._breaker is not None:
+            self._breaker.record(True)
+        return answers
+
+    def _call(self, state: Any, questions: Mapping[str, dict], model: str | None) -> dict:
 
         payload = {
             "state": state,
@@ -141,11 +263,16 @@ class JevClient:
             "Content-Type": "application/json",
         }
 
+        deadline = time.monotonic() + self.budget
         last_error: Exception | None = None
         for attempt in range(self.max_retries + 1):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
             try:
                 response = self._transport(
-                    self.api_url, headers=headers, json=payload, timeout=self.timeout
+                    self.api_url, headers=headers, json=payload,
+                    timeout=min(self.timeout, remaining),
                 )
             except Exception as exc:  # network/timeout — retry
                 last_error = exc
@@ -155,16 +282,21 @@ class JevClient:
                     last_error = JevError(f"TypeSafe returned retryable status {status}")
                 elif status is not None and status >= 400:
                     body = getattr(response, "text", "")
-                    raise JevError(f"TypeSafe error {status}: {body[:200]}")
+                    error = JevRequestError if status in (400, 413, 422) else JevError
+                    raise error(f"TypeSafe error {status}: {body[:200]}")
                 else:
-                    data = response.json()
-                    answers = data.get("answers")
+                    try:
+                        answers = response.json().get("answers")
+                    except (ValueError, AttributeError) as exc:
+                        raise JevError(f"TypeSafe response is not a JSON object: {exc}") from exc
                     if not isinstance(answers, dict):
                         raise JevError("TypeSafe response missing 'answers' map")
                     return answers
 
             if attempt < self.max_retries:
                 backoff = 0.25 * (2 ** attempt)
+                if time.monotonic() + backoff >= deadline:
+                    break
                 logger.debug(
                     "jev_service: retry %d/%d in %.2fs (%s)",
                     attempt + 1,
@@ -174,7 +306,7 @@ class JevClient:
                 )
                 time.sleep(backoff)
 
-        raise JevError(f"TypeSafe call failed after {self.max_retries + 1} attempts: {last_error}")
+        raise JevError(f"TypeSafe call failed after {attempt + 1} attempts: {last_error}")
 
 
 # ---------------------------------------------------------------------------
@@ -413,8 +545,8 @@ def _record_metric(status: str, duration_s: float, decision: str = "query_analys
 class AnswerVerification:
     """Typed, calibrated judgement of whether an answer is grounded.
 
-    ``action`` is ``"pass"`` (keep as-is), ``"caveat"`` (keep but flag
-    unverified details), or ``"replace"`` (swap for the grounded venue list).
+    ``action`` is ``"pass"`` (keep as-is), ``"caveat"`` (keep but name the
+    unconfirmed sentences), or ``"replace"`` (swap for the grounded venue list).
     """
 
     grounded: bool = True
@@ -423,9 +555,12 @@ class AnswerVerification:
     fabricated_venue_probability: float = 0.0
     unsupported_detail_probability: float = 0.0
     confidences: Mapping[str, float] = field(default_factory=dict)
+    # Sentences stating something the context does not support, worst first.
+    unsupported_sentences: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
         return {
+            "unsupported_sentences": list(self.unsupported_sentences),
             "grounded": self.grounded,
             "action": self.action,
             "faithful_probability": round(self.faithful_probability, 4),
@@ -469,6 +604,56 @@ def build_verification_questions() -> dict[str, dict]:
     }
 
 
+_MAX_CHECKED_SENTENCES = 20
+_SENTENCE_END_RE = re.compile(r"(?<=[.!?])[\"”]?\s+(?=[A-Z*\"“])")
+# Openers that restate the request; they claim nothing about a venue.
+_OPENER_RE = re.compile(
+    r"(?:you['’]re|you are|if you['’]re) (?:looking for|in luck)[^,]*[.!]$"
+    r"|i['’]ve got\b|here (?:are|is)\b",
+    re.IGNORECASE,
+)
+
+
+def split_checkable_sentences(answer: str) -> list[str]:
+    """Sentences of *answer* that could state a fact about a venue."""
+    sentences = []
+    for line in str(answer or "").splitlines():
+        for sentence in _SENTENCE_END_RE.split(line.strip()):
+            sentence = sentence.strip()
+            if len(sentence.split()) > 3 and not _OPENER_RE.match(sentence):
+                sentences.append(sentence)
+    return list(dict.fromkeys(sentences))[:_MAX_CHECKED_SENTENCES]
+
+
+def build_sentence_questions(sentences: Iterable[str]) -> dict[str, dict]:
+    """One question per sentence, so a doubtful claim can be named."""
+    return {
+        f"sentence_{i}": noul(
+            "Does this sentence from `answer` state a specific, checkable fact "
+            "that `context` does not support or contradicts? Sentence: "
+            f"{json.dumps(sentence, ensure_ascii=False)} "
+            "Checkable facts are dishes, drinks, quotes from guests, "
+            "facilities, entertainment, prices, ratings, awards, and which "
+            "neighborhood a venue is in. Ignore praise, opinions, mood words, "
+            "outing suggestions and citation markers.",
+            criteria={
+                "true": "It states a specific fact the context lacks or contradicts",
+                "false": "Every specific fact is in the context, or the sentence "
+                "is only opinion or suggestion",
+            },
+        )
+        for i, sentence in enumerate(sentences)
+    }
+
+
+def _has_noul(answer: Any) -> bool:
+    """True when *answer* carries a usable probability."""
+    try:
+        return 0.0 <= float(answer["noul"]) <= 1.0
+    except (TypeError, KeyError, ValueError):
+        return False
+
+
 def _noul_probability(answer: Mapping[str, Any]) -> float:
     try:
         return float(answer.get("noul", 0.0) or 0.0)
@@ -484,7 +669,7 @@ def verify_answer(
     client: JevClient | None = None,
     confidence_threshold: float | None = None,
     replace_threshold: float | None = None,
-    caveat_threshold: float | None = None,
+    sentence_threshold: float | None = None,
     enabled: bool | None = None,
 ) -> AnswerVerification | None:
     """Check whether *answer* is grounded in *context*.
@@ -496,9 +681,9 @@ def verify_answer(
     from config import (
         JEV_CONFIDENCE_THRESHOLD,
         JEV_ENABLED,
-        JEV_GUARDRAIL_CAVEAT_THRESHOLD,
         JEV_GUARDRAIL_ENABLED,
         JEV_GUARDRAIL_REPLACE_THRESHOLD,
+        JEV_GUARDRAIL_SENTENCE_THRESHOLD,
         JEV_TIMEOUT_SECONDS,
     )
 
@@ -523,22 +708,25 @@ def verify_answer(
         if replace_threshold is None
         else replace_threshold
     )
-    caveat_threshold = (
-        JEV_GUARDRAIL_CAVEAT_THRESHOLD
-        if caveat_threshold is None
-        else caveat_threshold
+    sentence_threshold = (
+        JEV_GUARDRAIL_SENTENCE_THRESHOLD
+        if sentence_threshold is None
+        else sentence_threshold
     )
 
     state: dict[str, Any] = {"answer": answer, "context": context}
     if venue_names:
         state["known_venue_names"] = [str(name) for name in venue_names]
 
+    sentences = split_checkable_sentences(answer)
+    questions = {**build_verification_questions(), **build_sentence_questions(sentences)}
+
     t0 = time.perf_counter()
     try:
-        answers = active_client.system_one(state, build_verification_questions())
+        answers = active_client.system_one(state, questions)
     except JevError as exc:
         elapsed = time.perf_counter() - t0
-        status = "timeout" if "timeout" in str(exc).lower() else "error"
+        status = _failure_status(exc)
         logger.warning("jev_service: answer verification unavailable (%s): %s", status, exc)
         _record_metric(status, elapsed, decision="answer_verification")
         return None
@@ -550,6 +738,14 @@ def verify_answer(
 
     elapsed = time.perf_counter() - t0
 
+    # A missing result would read as 0.0: "not faithful" for one question and
+    # "nothing invented" for the others. Report the answer as unchecked instead.
+    missing = [q for q in questions if not _has_noul(answers.get(q))]
+    if missing:
+        logger.warning("jev_service: answer verification incomplete, missing %s", missing)
+        _record_metric("error", elapsed, decision="answer_verification")
+        return None
+
     faithful = _noul_probability(answers.get("faithful", {}) or {})
     fabricated = _noul_probability(answers.get("fabricated_venue", {}) or {})
     unsupported = _noul_probability(answers.get("unsupported_detail", {}) or {})
@@ -558,13 +754,24 @@ def verify_answer(
     # negatives on both failure-detection questions.
     negative_threshold = max(0.5, threshold)
 
-    # Tiered decision: only a fabricated venue (or a severe unsupported detail)
-    # warrants discarding the answer. Milder issues keep the answer and append
-    # a caveat, preserving answer relevancy.
-    if fabricated >= negative_threshold or unsupported >= replace_threshold:
+    scored = sorted(
+        (
+            (_noul_probability(answers[f"sentence_{i}"]), sentence)
+            for i, sentence in enumerate(sentences)
+        ),
+        key=lambda pair: -pair[0],
+    )
+    flagged = tuple(s for score, s in scored if score >= sentence_threshold)
+
+    # An invented venue discards the answer. A doubtful claim keeps it and names
+    # the sentence. `faithful` is recorded but decides nothing: it judges the
+    # whole answer, so ordinary enthusiasm ("a great spot") tripped it.
+    if fabricated >= negative_threshold:
         action = "replace"
-    elif faithful < threshold or unsupported >= caveat_threshold:
+    elif flagged:
         action = "caveat"
+    elif unsupported >= replace_threshold:
+        action = "replace"
     else:
         action = "pass"
 
@@ -579,6 +786,7 @@ def verify_answer(
             "fabricated_venue": fabricated,
             "unsupported_detail": unsupported,
         },
+        unsupported_sentences=flagged if action == "caveat" else (),
     )
     logger.info(
         "jev_service: answer verification in %.0fms %s",
@@ -685,7 +893,7 @@ def judge_answer(
     ``None`` when Jev is unavailable — callers treat ``None`` as "judge
     failed", exactly like the HF judge's all-zero sentinel.
     """
-    from config import JEV_ENABLED, JEV_TIMEOUT_SECONDS
+    from config import JEV_ENABLED
 
     is_enabled = JEV_ENABLED if enabled is None else enabled
     if not is_enabled:
@@ -694,7 +902,8 @@ def judge_answer(
     if not answer or not answer.strip():
         return None
 
-    active_client = client or JevClient(timeout=JEV_TIMEOUT_SECONDS)
+    # Offline scoring: nobody is waiting, so prefer a complete run.
+    active_client = client or JevClient(timeout=10, max_retries=3, budget=45)
     if not active_client.available:
         _record_metric("disabled", 0.0, decision="eval_judge")
         return None
@@ -706,7 +915,7 @@ def judge_answer(
         answers = active_client.system_one(state, build_judge_questions())
     except JevError as exc:
         elapsed = time.perf_counter() - t0
-        status = "timeout" if "timeout" in str(exc).lower() else "error"
+        status = _failure_status(exc)
         logger.warning("jev_service: judge unavailable (%s): %s", status, exc)
         _record_metric(status, elapsed, decision="eval_judge")
         return None
@@ -816,8 +1025,10 @@ def assess_answerability(
         JEV_TIMEOUT_SECONDS,
     )
 
-    is_enabled = JEV_ENABLED if enabled is None else enabled
-    if not (is_enabled and JEV_ABSTENTION_ENABLED):
+    is_enabled = (
+        JEV_ENABLED and JEV_ABSTENTION_ENABLED if enabled is None else enabled
+    )
+    if not is_enabled:
         _record_metric("disabled", 0.0, decision="answerability")
         return None
 
@@ -851,7 +1062,7 @@ def assess_answerability(
         answers = active_client.system_one(state, build_answerability_questions())
     except JevError as exc:
         elapsed = time.perf_counter() - t0
-        status = "timeout" if "timeout" in str(exc).lower() else "error"
+        status = _failure_status(exc)
         logger.warning("jev_service: answerability unavailable (%s): %s", status, exc)
         _record_metric(status, elapsed, decision="answerability")
         return None
@@ -862,6 +1073,12 @@ def assess_answerability(
         return None
 
     elapsed = time.perf_counter() - t0
+
+    # A missing result reads as 0.0, which here would refuse a fair question.
+    if not _has_noul(answers.get("answerable")):
+        logger.warning("jev_service: answerability result missing")
+        _record_metric("error", elapsed, decision="answerability")
+        return None
 
     answerable_prob = _noul_probability(answers.get("answerable", {}) or {})
     out_of_scope_prob = _noul_probability(answers.get("out_of_scope", {}) or {})
@@ -1005,7 +1222,7 @@ def classify_scope(
         answers = active_client.system_one(state, build_scope_questions())
     except JevError as exc:
         elapsed = time.perf_counter() - t0
-        status = "timeout" if "timeout" in str(exc).lower() else "error"
+        status = _failure_status(exc)
         logger.warning("jev_service: scope gate unavailable (%s): %s", status, exc)
         _record_metric(status, elapsed, decision="scope_gate")
         return None
@@ -1142,7 +1359,7 @@ def rerank(
         answers = active_client.system_one(state, build_rerank_questions(n))
     except JevError as exc:
         elapsed = time.perf_counter() - t0
-        status = "timeout" if "timeout" in str(exc).lower() else "error"
+        status = _failure_status(exc)
         logger.warning("jev_service: rerank unavailable (%s): %s", status, exc)
         _record_metric(status, elapsed, decision="rerank")
         return None
@@ -1234,7 +1451,7 @@ def analyze_query(
         answers = active_client.system_one(state, questions)
     except JevError as exc:
         elapsed = time.perf_counter() - t0
-        status = "timeout" if "timeout" in str(exc).lower() else "error"
+        status = _failure_status(exc)
         logger.warning("jev_service: query analysis unavailable (%s): %s", status, exc)
         _record_metric(status, elapsed)
         return None

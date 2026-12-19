@@ -20,6 +20,7 @@ from jev_service import (
     build_query_questions,
     build_scope_questions,
     build_verification_questions,
+    split_checkable_sentences,
     choice,
     classify_scope,
     judge_answer,
@@ -58,6 +59,15 @@ class FakeClient:
         if self._error:
             raise self._error
         return self._answers
+
+
+class SupportedSentencesClient(FakeClient):
+    """Reports every sentence as supported unless told otherwise."""
+
+    def system_one(self, state, questions, **kwargs):
+        answers = super().system_one(state, questions, **kwargs)
+        sentences = {q: {"noul": 0.05} for q in questions if q.startswith("sentence_")}
+        return {**sentences, **answers}
 
 
 def _answers(**overrides):
@@ -428,8 +438,9 @@ class TestVerifyAnswer:
             "faithful": {"noul": noul_overrides.get("faithful", 0.95)},
             "fabricated_venue": {"noul": noul_overrides.get("fabricated_venue", 0.02)},
             "unsupported_detail": {"noul": noul_overrides.get("unsupported_detail", 0.05)},
+            **{q: {"noul": p} for q, p in noul_overrides.items() if q.startswith("sentence_")},
         }
-        return FakeClient(answers)
+        return SupportedSentencesClient(answers)
 
     def test_grounded_answer(self):
         result = verify_answer(
@@ -439,10 +450,10 @@ class TestVerifyAnswer:
         assert isinstance(result, AnswerVerification)
         assert result.grounded is True
 
-    def test_ungrounded_when_not_faithful(self):
+    def test_ungrounded_when_a_sentence_is_unsupported(self):
         result = verify_answer(
             self._ANSWER, self._CONTEXT,
-            client=self._client(faithful=0.2), enabled=True,
+            client=self._client(sentence_0=0.9), enabled=True,
         )
         assert result.grounded is False
 
@@ -659,15 +670,47 @@ class TestVerifyAnswerTiers:
         assert v.action == "pass"
         assert v.grounded is True
 
-    def test_low_faithful_no_fabrication_caveats(self):
-        # The common real-world case: nothing invented, just unverified detail.
-        v = self._verify(faithful=0.35, fabricated=0.03, unsupported=0.26)
-        assert v.action == "caveat"
-        assert v.grounded is False
+    def test_doubt_about_the_whole_answer_alone_does_not_warn(self):
+        # Ordinary enthusiasm scores like this; warning on it made the note noise.
+        assert self._verify(faithful=0.35, fabricated=0.03, unsupported=0.6).action == "pass"
 
-    def test_moderate_unsupported_caveats(self):
-        v = self._verify(faithful=0.6, fabricated=0.03, unsupported=0.6)
+    def _verify_sentences(self, scores, **kwargs):
+        answer = (
+            "Le Bain [1] is a rooftop club in Meatpacking.\n"
+            "They have a great selection of mimosas to pair with brunch."
+        )
+        client = FakeClient({
+            "faithful": {"noul": 0.4}, "fabricated_venue": {"noul": 0.02},
+            "unsupported_detail": {"noul": kwargs.pop("unsupported", 0.3)},
+            **{f"sentence_{i}": {"noul": s} for i, s in enumerate(scores)},
+        })
+        return verify_answer(answer, "context", client=client, enabled=True, **kwargs)
+
+    def test_doubtful_sentence_is_named(self):
+        v = self._verify_sentences([0.1, 0.9])
         assert v.action == "caveat"
+        assert v.unsupported_sentences == (
+            "They have a great selection of mimosas to pair with brunch.",
+        )
+
+    def test_a_named_sentence_keeps_the_answer(self):
+        assert self._verify_sentences([0.1, 0.9], unsupported=0.95).action == "caveat"
+
+    def test_supported_sentences_pass(self):
+        v = self._verify_sentences([0.1, 0.4])
+        assert (v.action, v.unsupported_sentences) == ("pass", ())
+
+    def test_missing_sentence_result_is_unchecked(self):
+        assert self._verify_sentences([0.1]) is None
+
+    def test_repeated_sentences_are_checked_once(self):
+        assert len(split_checkable_sentences("They serve great cocktails here.\n" * 2)) == 1
+
+    def test_openers_are_not_checked(self):
+        assert split_checkable_sentences(
+            "You're looking for jazz bars in Harlem. Here are a few great options:\n"
+            "Mintons Playhouse [1] is a historic jazz club."
+        ) == ["Mintons Playhouse [1] is a historic jazz club."]
 
     def test_severe_unsupported_replaces(self):
         v = self._verify(faithful=0.6, fabricated=0.03, unsupported=0.9)
@@ -678,10 +721,123 @@ class TestVerifyAnswerTiers:
         assert v.action == "replace"
 
     def test_thresholds_are_configurable(self):
-        # A stricter replace bar turns a mild unsupported detail into a caveat.
-        v = verify_answer(
-            "answer", "context",
-            client=self._client(faithful=0.6, fabricated=0.03, unsupported=0.6),
-            enabled=True, replace_threshold=0.95,
+        assert self._verify_sentences([0.1, 0.9], sentence_threshold=0.95).action == "pass"
+
+
+# ---------------------------------------------------------------------------
+# Behaviour when Jev is slow, down, or returns an incomplete reply
+# ---------------------------------------------------------------------------
+
+
+class _Clock:
+    def __init__(self):
+        self.now = 0.0
+
+    def __call__(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    import jev_service as mod
+
+    fake = _Clock()
+    monkeypatch.setattr(mod.time, "monotonic", fake)
+    monkeypatch.setattr(mod.time, "sleep", fake.sleep)
+    return fake
+
+
+class TestResilience:
+    _QUESTIONS = {"x": noul("q")}
+
+    def test_retries_stay_inside_the_budget(self, clock):
+        timeouts = []
+
+        def hang(*_a, timeout, **_k):
+            timeouts.append(timeout)
+            clock.now += timeout
+            raise TimeoutError("read timeout")
+
+        client = JevClient(api_key="ts_x", transport=hang, timeout=3, max_retries=5, budget=4)
+        with pytest.raises(JevError):
+            client.system_one("hi", self._QUESTIONS)
+        assert clock.now <= 4
+        assert timeouts == [3, pytest.approx(0.75)]
+
+    def test_server_errors_are_retried(self, clock):
+        replies = [FakeResponse(status_code=503), FakeResponse(payload={"answers": {"x": {"noul": 1}}})]
+        client = JevClient(api_key="ts_x", transport=lambda *a, **k: replies.pop(0), max_retries=1)
+        assert client.system_one("hi", self._QUESTIONS)["x"]["noul"] == 1
+
+    def test_circuit_opens_then_recovers(self, clock):
+        from jev_service import CircuitBreaker, JevCircuitOpen
+
+        calls, up = [], {"ok": False}
+
+        def transport(*_a, **_k):
+            calls.append(1)
+            if not up["ok"]:
+                raise ConnectionError("down")
+            return FakeResponse(payload={"answers": {"x": {"noul": 1}}})
+
+        client = JevClient(
+            api_key="ts_x", transport=transport, max_retries=0,
+            breaker=CircuitBreaker(2, 30, clock=clock),
         )
-        assert v.action == "caveat"
+        for _ in range(2):
+            with pytest.raises(JevError):
+                client.system_one("hi", self._QUESTIONS)
+        with pytest.raises(JevCircuitOpen):
+            client.system_one("hi", self._QUESTIONS)
+        assert len(calls) == 2
+
+        clock.now += 31
+        up["ok"] = True
+        client.system_one("hi", self._QUESTIONS)
+        client.system_one("hi", self._QUESTIONS)
+        assert len(calls) == 4
+
+    def test_invalid_request_does_not_open_the_circuit(self, clock):
+        from jev_service import CircuitBreaker
+
+        breaker = CircuitBreaker(1, 30, clock=clock)
+        client = JevClient(
+            api_key="ts_x", transport=lambda *a, **k: FakeResponse(status_code=422, text="too long"),
+            breaker=breaker,
+        )
+        with pytest.raises(JevError):
+            client.system_one("hi", self._QUESTIONS)
+        assert not breaker.is_open
+
+    @pytest.mark.parametrize("missing", ["faithful", "fabricated_venue", "unsupported_detail"])
+    def test_incomplete_verification_is_not_a_pass_or_a_caveat(self, missing):
+        answers = {
+            "faithful": {"noul": 0.9}, "fabricated_venue": {"noul": 0.1},
+            "unsupported_detail": {"noul": 0.1},
+        }
+        answers[missing] = {}
+        assert verify_answer("Go to X.", "X", client=FakeClient(answers), enabled=True) is None
+
+    def test_missing_answerability_does_not_refuse(self):
+        client = FakeClient({"out_of_scope": {"noul": 0.0}})
+        assert assess_answerability("jazz", [{"name": "X"}], client=client, enabled=True) is None
+
+
+def test_compose_and_code_defaults_agree():
+    """Jev only checks finished answers unless someone opts in to more."""
+    import re
+    from pathlib import Path
+
+    compose = (Path(__file__).resolve().parents[3] / "docker-compose.yml")
+    if not compose.is_file():
+        pytest.skip("docker-compose.yml not available")
+    text = compose.read_text(encoding="utf-8")
+    for name, value in {
+        "CHAT_SCOPE_GATE_ENABLED": "false", "JEV_ABSTENTION_ENABLED": "false",
+        "JEV_GUARDRAIL_ENABLED": "true", "LOCAL_SCOPE_GATE_ENABLED": "true",
+        "JEV_TIMEOUT_SECONDS": "3", "JEV_BUDGET_SECONDS": "4",
+    }.items():
+        assert re.search(rf"- {name}=\$\{{{name}:-{value}\}}", text), name

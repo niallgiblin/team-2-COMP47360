@@ -201,6 +201,23 @@ UNVERIFIED_CAVEAT = (
     "double-check anything important before you go._"
 )
 
+
+def unverified_note(verification):
+    """Note naming the claims that could not be confirmed (at most two)."""
+    sentences = getattr(verification, "unsupported_sentences", ()) or ()
+    if not sentences:
+        return UNVERIFIED_CAVEAT
+    quoted = []
+    for sentence in sentences[:2]:
+        plain = re.sub(r"\s*\[\d{1,2}\]|[*_]", "", sentence)
+        plain = re.sub(r"^\s*(?:[-•]|\d+\.)\s*", "", plain).strip()
+        quoted.append(f"“{_truncate(plain, 160)}”")
+    return (
+        "_I couldn't confirm this against our venue data, so check before you "
+        f"go: {' and '.join(quoted)}_"
+    )
+
+
 # Response when the calibrated-abstention gate decides retrieval cannot answer
 # the request. Citations are intentionally empty so the UI shows no cards.
 ABSTENTION_MESSAGE = (
@@ -434,15 +451,46 @@ def _query_mentions_known_venue(query):
     text = str(query or "").lower()
     if not text:
         return False
+    # The catalog writes "Death & Co"; people type "Death and Co".
+    text = f"{text}\n{text.replace(' and ', ' & ')}"
     return any(name in text for name in _load_known_venue_names())
+
+
+def _local_scope_decision(query):
+    """Scope decision from the local gate, or ``None`` when it is unavailable."""
+    from config import LOCAL_SCOPE_GATE_ENABLED
+
+    if not LOCAL_SCOPE_GATE_ENABLED:
+        return None
+    import scope_gate
+
+    if not scope_gate.is_ready():
+        return None
+    local = scope_gate.classify(
+        query,
+        manhattan_place=extract_location_from_query(query),
+        venue_names=_load_known_venue_names(),
+    )
+    if local is None:
+        return None
+    action = local.action
+
+    from jev_service import ScopeDecision
+
+    return ScopeDecision(
+        action=action,
+        in_scope_probability=local.allow_probability,
+        harmful_probability=1.0 if action == "decline_harmful" else 0.0,
+    )
 
 
 def resolve_scope_decision(query, previous_questions=None):
     """Classify *query* as in-scope / off-topic / unknown-attribute / harmful.
 
-    Returns a ``ScopeDecision`` or ``None`` (gate disabled, unavailable, or
-    failed). ``None`` means "do not block" — this cap fails open so a Jev
-    outage never takes the chat down.
+    Jev decides when it is enabled and reachable. Otherwise the local gate
+    does, so an outage or a missing key no longer leaves the chat unscreened.
+    Returns a ``ScopeDecision``, or ``None`` when neither is available, which
+    means "do not block".
 
     Follow-up rule: a question about a *named catalog venue* is in-catalog
     even when the classifier lands on ``off_topic`` (it is asking for a detail
@@ -456,6 +504,8 @@ def resolve_scope_decision(query, previous_questions=None):
         # ``enabled=None`` lets classify_scope honour JEV_ENABLED +
         # CHAT_SCOPE_GATE_ENABLED and fail open if Jev is down.
         decision = classify_scope(query, previous_questions=previous_questions)
+        if decision is None:
+            decision = _local_scope_decision(query)
         if decision is not None and decision.action == "decline_off_topic":
             try:
                 if _query_mentions_known_venue(query):
@@ -749,12 +799,26 @@ def _truncate(text, max_len=120):
     return truncated + "…"
 
 
+# 139 catalog entries have a stock blurb and unrelated tags (a jazz club tagged
+# "Italian, fast-casual"). They describe nothing, so the model never sees them.
+_FILLER_SUMMARY = "is a notable spot in Manhattan offering a unique experience"
+
+_CATALOG_RATING_RE = re.compile(r"^\s*Rating:\s*([0-5](?:\.\d+)?)")
+
+
+def _catalog_rating(reviews):
+    """Rating from the catalog's ``Rating: 4.7`` field, or 0.0 when absent."""
+    match = _CATALOG_RATING_RE.match(str(reviews or ""))
+    return float(match.group(1)) if match else 0.0
+
+
 def format_retrieval_context(results):
     """Format search-result DTOs into a rich retrieval-context string AND a citations list.
 
-    Now includes price, rating, description, summary, tags, review count,
-    **and live Google Places reviews** — giving the LLM much richer grounding
-    than name/zone/type alone.
+    Includes price, rating, description, summary, tags and, when available,
+    live Google Places reviews. Guest quotes only ever come from Google: the
+    catalog holds a rating but no reviews, and its review counts do not match
+    Google's, so neither is presented as guest feedback.
 
     Google enrichment runs concurrently with a short timeout per venue so
     chat latency stays low even when the Places API is slow.
@@ -802,12 +866,12 @@ def format_retrieval_context(results):
         zone = loc.get("zone", "")
         loc_type = loc.get("type", "")
         price = loc.get("price", "")
-        rating = loc.get("rating", 0)
+        rating = loc.get("rating") or _catalog_rating(loc.get("reviews"))
         description = loc.get("description", "")
         summary = loc.get("summary", "")
         tags = loc.get("tags", "")
-        num_reviews = loc.get("num_reviews", 0)
-        reviews = loc.get("reviews", "")
+        if _FILLER_SUMMARY in str(summary):
+            summary = tags = ""
 
         # Build a compact but rich venue summary for the LLM.
         detail_parts = [f"**{idx}. {name}**"]
@@ -815,10 +879,9 @@ def format_retrieval_context(results):
         detail_parts.append(f"  Type: {loc_type}")
         if price:
             detail_parts.append(f"  Price: {price}")
-        if rating:
+        google_ctx = google_contexts.get(idx - 1, "")
+        if rating and "Google rating:" not in google_ctx:
             detail_parts.append(f"  Rating: {rating:.1f}/5")
-        if num_reviews:
-            detail_parts.append(f"  Reviews: {num_reviews}")
         if description:
             detail_parts.append(f"  Description: {_truncate(description)}")
         if summary:
@@ -826,12 +889,8 @@ def format_retrieval_context(results):
         if tags:
             detail_parts.append(f"  Tags: {tags}")
 
-        # Prefer live Google reviews over static CSV reviews.
-        google_ctx = google_contexts.get(idx - 1, "")
         if google_ctx:
             detail_parts.append(f"  {google_ctx}")
-        elif reviews:
-            detail_parts.append(f"  What people say: {_truncate(reviews, 250)}")
 
         loc_info_parts.append("\n".join(detail_parts))
         citations.append(create_citation_dto(loc))
@@ -840,6 +899,13 @@ def format_retrieval_context(results):
         "Here are the top matching venues in Manhattan. Use details below "
         "to ground your recommendations:\n\n"
     )
+    if any("What people say:" in text for text in google_contexts.values()):
+        header = (
+            "Here are the top matching venues in Manhattan. Use details below "
+            'to ground your recommendations. "What people say:" lines are real '
+            "Google reviews: quote them word for word or not at all, and only "
+            "for the venue they belong to:\n\n"
+        )
     context = header + "\n\n".join(loc_info_parts)
     return (context, citations)
 
@@ -912,6 +978,21 @@ def _build_chat_history(previous_questions, previous_responses=None):
             lines.append(f"- User: {question}")
 
     return "\n".join(lines)
+
+
+_ASKS_ABOUT_CROWDS_RE = re.compile(
+    r"\b(?:busy|busier|busiest|busyness|crowds?|crowded|packed|queues?|wait times?|how full)\b",
+    re.IGNORECASE,
+)
+
+
+def _busyness_section(template, busyness_context, query):
+    """Busyness part of the system prompt: the data, a "no data" line, or nothing."""
+    if busyness_context and busyness_context != NO_BUSYNESS_MESSAGE:
+        return template.get("busyness_template", "").format(busyness_context=busyness_context)
+    if _ASKS_ABOUT_CROWDS_RE.search(str(query or "")):
+        return template.get("busyness_missing_template", "")
+    return ""
 
 
 def build_chat_messages(
@@ -992,6 +1073,7 @@ def build_chat_messages(
         system_content = template["system_template"].format(
             retrieval_context=retrieval_context,
             busyness_context=busyness_context,
+            busyness_section=_busyness_section(template, busyness_context, query),
         )
     else:
         system_content = (
@@ -1417,6 +1499,7 @@ def stream_chat_response(
         # ---- Faithfulness guardrail (optional) --------------------------
         # The frontend replaces the streamed text with done.content, so a
         # replacement or caveat can be applied to the final content.
+        full_text = correct_generated_answer(full_text, retrieval_context, citations)
         verification = resolve_answer_verification(
             full_text, retrieval_context, citations,
         )
@@ -1451,13 +1534,14 @@ def stream_chat_response(
         # Post-processing: apply corrections, notices, and citations.
         processed = full_text
         if guardrail_action == "caveat":
-            processed = f"{processed}\n\n{UNVERIFIED_CAVEAT}"
+            processed = f"{processed}\n\n{unverified_note(verification)}"
         processed = append_location_corrections(processed, citations, location_filter)
         processed = prepend_missing_bowling_notice(
             processed, query, citations,
             requested_categories=_analysis_categories(analysis),
         )
         processed = parse_inline_citations(processed, citations)
+        processed = append_untracked_detail_note(processed, query)
 
         yield _emit("done", {
             "content": processed,
@@ -1476,6 +1560,46 @@ def stream_chat_response(
 # ---------------------------------------------------------------------------
 
 _INLINE_CITATION_RE = __import__("re").compile(r"(?<=[a-zA-Z])[ \t]?\[([1-9]\d?)\](?=\s|[.,!?;:]|$)")
+
+
+_GUEST_QUOTE_RE = re.compile(
+    r"[ \t]*\(?(?:what people say|guests? says?|reviewers? says?)\s*:\s*[\"“]([^\"“”\n]+)[\"”]\)?\.?",
+    re.IGNORECASE,
+)
+_CITATION_MARKER_RE = re.compile(r"\[(\d{1,2})\]")
+
+
+def _plain_words(text):
+    return " ".join(re.findall(r"\w+", str(text or "").casefold()))
+
+
+def correct_generated_answer(text, retrieval_context, citations):
+    """Fix the two mistakes that can be checked exactly, without a model.
+
+    Guest quotes that are not in the retrieved context are removed, and a
+    ``[N]`` that follows the name of a different retrieved venue is renumbered.
+    """
+    if not text or not citations:
+        return text
+
+    context_words = _plain_words(retrieval_context)
+    text = _GUEST_QUOTE_RE.sub(
+        lambda m: m[0] if _plain_words(m[1]) in context_words else "", text,
+    )
+
+    names = [_plain_words(c.get("name")) for c in citations]
+
+    def renumber(marker):
+        before = " " + _plain_words(text[max(0, marker.start() - 120):marker.start()])
+        number = int(marker[1])
+        if 1 <= number <= len(names) and names[number - 1] and before.endswith(f" {names[number - 1]}"):
+            return marker[0]
+        matches = [i for i, name in enumerate(names) if name and before.endswith(f" {name}")]
+        if not matches:
+            return marker[0]
+        return f"[{max(matches, key=lambda i: len(names[i])) + 1}]"
+
+    return _CITATION_MARKER_RE.sub(renumber, text)
 
 
 def parse_inline_citations(response_text, citations):
@@ -1708,6 +1832,31 @@ def _citation_is_bowling(citation):
 def prepend_missing_bowling_notice(response_text, query, citations, requested_categories=None):
     return prepend_missing_category_notice(
         response_text, query, citations, requested_categories=requested_categories,
+    )
+
+
+# Details people ask for that the catalog has no field for. The venues can still
+# be good answers, so the reply is kept and the gap is stated.
+_UNTRACKED_DETAILS = (
+    ("opening hours", r"\bopen (?:late|now|past|after|until|til|till|on|24)\b|\b24[- ]hours?\b|\blate[- ]night\b"),
+    ("event schedules", r"\b(?:live|playing|performing|shows?|events?|gigs?|bands?)\b.*\b(?:tonight|today|tomorrow|this weekend)\b"),
+    ("group sizes", r"\b(?:for|fits?|seats?|holds?|(?:group|party|table) (?:of|for))\s+(?:\d{2,}|ten|twelve|fifteen|twenty|thirty|forty|fifty)\b(?!\s*(?:dollars|bucks|minutes))"),
+    ("pet policies", r"\b(?:pet|dog)[- ]friendly\b|\b(?:bring|with) (?:my|our|a) (?:dog|pet)\b|\bdog menus?\b"),
+    ("parking", r"\bparking\b|\bvalet\b|\bpark (?:my|the|a) car\b"),
+    ("wheelchair access", r"\bwheelchair\b|\bstep[- ]free\b|\baccessible\b"),
+)
+_UNTRACKED_DETAILS_RE = [(label, re.compile(p, re.IGNORECASE)) for label, p in _UNTRACKED_DETAILS]
+
+
+def append_untracked_detail_note(response_text, query):
+    """Say which requested details the catalog does not record."""
+    asked = [label for label, pattern in _UNTRACKED_DETAILS_RE if pattern.search(str(query or ""))]
+    if not asked or not response_text:
+        return response_text
+    listed = asked[0] if len(asked) == 1 else f"{', '.join(asked[:-1])} or {asked[-1]}"
+    return (
+        f"{response_text}\n\n_Our venue data doesn't include {listed}, "
+        "so check with the venue before you go._"
     )
 
 
@@ -2116,6 +2265,7 @@ def get_ai_response_with_metadata(
             )
 
         # ---- Faithfulness guardrail (optional) --------------------------
+        response_text = correct_generated_answer(response_text, retrieval_context, citations)
         verification = resolve_answer_verification(
             response_text, retrieval_context, citations,
         )
@@ -2149,7 +2299,7 @@ def get_ai_response_with_metadata(
                     ),
                 )
             # Caveat tier: keep the answer, flag unverified details.
-            response_text = f"{response_text}\n\n{UNVERIFIED_CAVEAT}"
+            response_text = f"{response_text}\n\n{unverified_note(verification)}"
 
         response_text = append_location_corrections(response_text, citations, location_filter)
         response_text = prepend_missing_bowling_notice(
@@ -2157,6 +2307,7 @@ def get_ai_response_with_metadata(
             requested_categories=_analysis_categories(analysis),
         )
         response_text = parse_inline_citations(response_text, citations)
+        response_text = append_untracked_detail_note(response_text, query)
         return ChatExecutionResult(
             response_text, citations,
             ChatExecutionMetadata(

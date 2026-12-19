@@ -35,6 +35,8 @@ from config import (
 from loader import validate_corpus_at_startup, verify_file_paths
 from query_expander import expand_query
 from query_rewriter import rewrite_query
+import jev_service
+import scope_gate
 from search_service import VALID_PRICE_RANGES, SearchService, SearchStartupError
 
 logging.basicConfig(
@@ -139,6 +141,8 @@ def initialize_service():
             logger.error("Search service startup failed: %s", exc)
             return False
 
+        scope_gate.configure(model)
+
         initialized = True
         logger.info("Service initialization completed successfully")
         return True
@@ -168,7 +172,10 @@ def health():
             "total_locations": total_locations,
             "index_source": getattr(search_service, "_index_source", "unknown"),
             "hybrid_search_enabled": getattr(search_service, "_bm25_index", None) is not None,
+            "bm25_source": getattr(search_service, "_bm25_source", None),
             "re_rank_enabled": re_rank_enabled,
+            "local_scope_gate_loaded": scope_gate.is_ready(),
+            "jev": jev_service.health(),
             "re_rank_model": CROSS_ENCODER_MODEL_NAME if re_rank_enabled else None,
             "query_expansion_enabled": QUERY_EXPANSION_ENABLED,
         }
