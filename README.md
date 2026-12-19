@@ -182,6 +182,17 @@ live reviews.
 
 The chat model is set by `HF_CHAT_MODEL`.
 
+**Prompt injection.** Anyone can write a Google review, and reviews go into the
+prompt. In tests with fake reviews, 28 of 96 attacks the fix was not built on
+worked before it, and 0 of 96 after. Reviews are cleaned, labelled as opinion in
+the prompt, and answers lose links, phone numbers and venues that are not in the
+data. The attacks are in `data/injection_attacks.jsonl`. This lowers the risk but
+does not remove it: new wording may get through.
+
+**Cost.** A question costs about $0.0005 in AI calls, and up to $0.11 in Google
+review lookups beyond the free allowance. See
+`reports/chat-costs-2026-12-19.md`.
+
 ```bash
 cd BackEnd/llm-service
 python3 scripts/build_benchmark.py --check        # answer key matches its rules
@@ -207,7 +218,8 @@ artifacts. Model-directory READMEs are upstream model cards.
 - Docker Desktop with Compose
 - Git LFS
 - A populated root `.env`, based on `env.example`
-- Google Routes credentials for route functionality
+- A Google browser key for routes (Routes API)
+- A Google server key for venue reviews (Places API); chat works without it
 - A Hugging Face token for generated chat responses
 
 Required production secrets include:
@@ -218,10 +230,16 @@ MYSQL_PASSWORD
 APP_JWT_SECRET
 HF_TOKEN
 VITE_GOOGLE_API_KEY
+GOOGLE_API_KEY
 ```
 
-The browser-visible Google key must be restricted by HTTP referrer and API in
-Google Cloud Console.
+Use two Google keys, both restricted in Google Cloud Console:
+
+- `VITE_GOOGLE_API_KEY` is visible in the browser. Restrict it to your site's
+  address (HTTP referrer) and to the Routes API.
+- `GOOGLE_API_KEY` stays on the servers. Restrict it to the Places API, and to the
+  server's IP address when deployed. If it is empty, the servers fall back to the
+  browser key, which fails once that key is restricted.
 
 ## Start the stack
 
@@ -274,8 +292,8 @@ Run the production-style smoke check when Docker is available:
 bash scripts/compose-smoke.sh --teardown
 ```
 
-The LLM pytest suite passes (662 passed, 32 skipped, 2026-12-19). The busyness
-suite last ran on 2026-09-23 (20 passed, 1 skipped).
+Last local run, 2026-12-19: language service 712 passed and 32 skipped, crowd
+forecasts 20 passed and 1 skipped, Spring 285 passed, frontend 134 passed.
 
 ## Operational qualifications
 
@@ -287,4 +305,6 @@ suite last ran on 2026-09-23 (20 passed, 1 skipped).
   remaining optimization.
 - Prometheus metrics and a provisioned Grafana dashboard are included in the
   current v2 Compose configuration.
+- `/metrics` on the LLM service reports model cost and tokens, Jev tokens and
+  Google review lookups.
 - Plans are shared with selected users, not through public shareable links.
