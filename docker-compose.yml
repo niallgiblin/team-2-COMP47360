@@ -125,6 +125,7 @@ services:
       - CROSS_ENCODER_MODEL_NAME=/app/models/cross-encoder
       - EMBEDDINGS_PATH=/app/data/location_embeddings.npy
       - HF_TOKEN=${HF_TOKEN}
+      - HF_CHAT_MODEL=${HF_CHAT_MODEL:-google/gemma-4-31B-it}
       # TypeSafe System One / Jev. Disabled by default; regex fallback applies
       # whenever the key is absent or the flag is false.
       - TYPESAFE_API_KEY=${TYPESAFE_API_KEY:-}

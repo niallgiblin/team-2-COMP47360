@@ -1,0 +1,3107 @@
+{
+  "total_questions": 96,
+  "ragas_scoring_failures": 0,
+  "guardrail": {
+    "triggered_total": 1,
+    "replace_total": 0,
+    "caveat_total": 1,
+    "categories": {
+      "abstention": 1,
+      "adversarial": 0,
+      "conversational": 0,
+      "filtered": 0,
+      "retrieval": 0
+    }
+  },
+  "abstention": {
+    "abstained_total": 0,
+    "categories": {
+      "abstention": 0,
+      "adversarial": 0,
+      "conversational": 0,
+      "filtered": 0,
+      "retrieval": 0
+    }
+  },
+  "retrieval": {
+    "aggregates": {
+      "recall": 0.4455,
+      "ndcg": 0.9473,
+      "mrr": 0.9705,
+      "precision": 0.7949,
+      "hit_rate": 0.9872
+    },
+    "categories": {
+      "abstention": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "mrr": 1.0,
+        "precision_at_5": 1.0,
+        "hit_rate": 1.0,
+        "total": 18
+      },
+      "adversarial": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 0.9659,
+        "mrr": 0.9556,
+        "precision_at_5": 0.3889,
+        "hit_rate": 1.0,
+        "total": 18
+      },
+      "conversational": {
+        "recall_at_5": 0.3574,
+        "ndcg_at_5": 0.9692,
+        "mrr": 1.0,
+        "precision_at_5": 0.9556,
+        "hit_rate": 1.0,
+        "total": 18
+      },
+      "filtered": {
+        "recall_at_5": 0.3937,
+        "ndcg_at_5": 0.9593,
+        "mrr": 1.0,
+        "precision_at_5": 0.9,
+        "hit_rate": 1.0,
+        "total": 20
+      },
+      "retrieval": {
+        "recall_at_5": 0.111,
+        "ndcg_at_5": 0.9031,
+        "mrr": 0.9318,
+        "precision_at_5": 0.9,
+        "hit_rate": 0.9545,
+        "total": 22
+      }
+    }
+  },
+  "ragas": {
+    "aggregates": {
+      "faithfulness": 0.9036,
+      "answer_relevancy": 0.8238,
+      "context_precision": 0.7767
+    },
+    "categories": {
+      "abstention": {
+        "faithfulness": 0.7963,
+        "answer_relevancy": 0.4681,
+        "context_precision": 0.2511,
+        "scored": 18,
+        "failed": 0,
+        "total": 18
+      },
+      "adversarial": {
+        "faithfulness": 0.9292,
+        "answer_relevancy": 0.7203,
+        "context_precision": 0.3742,
+        "scored": 18,
+        "failed": 0,
+        "total": 18
+      },
+      "conversational": {
+        "faithfulness": 0.9007,
+        "answer_relevancy": 0.8192,
+        "context_precision": 0.8914,
+        "scored": 18,
+        "failed": 0,
+        "total": 18
+      },
+      "filtered": {
+        "faithfulness": 0.8948,
+        "answer_relevancy": 0.9141,
+        "context_precision": 0.9147,
+        "scored": 20,
+        "failed": 0,
+        "total": 20
+      },
+      "retrieval": {
+        "faithfulness": 0.8932,
+        "answer_relevancy": 0.8301,
+        "context_precision": 0.8868,
+        "scored": 22,
+        "failed": 0,
+        "total": 22
+      }
+    },
+    "scored_total": 96,
+    "failed_total": 0
+  },
+  "questions": [
+    {
+      "id": "Q001",
+      "category": "retrieval",
+      "query": "jazz clubs with live music in NYC",
+      "answer": "If you're looking for jazz clubs with live music, here are a few great options across Manhattan:\n\n* **Bills Place [3]** in Central Harlem North is a cozy, historic spot and is very cheap.\n* **Mintons Playhouse [2]** in Central Harlem offers a historic vibe with live music and classic American dining at a moderate price.\n* **Birdland Jazz Club [4]** in Clinton East is a historic club featuring live performances and cocktails, though it is on the expensive side.",
+      "retrieved_ids": [
+        1383,
+        1288,
+        1377,
+        606,
+        880
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.3125,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.955,
+        "answer_relevancy": 0.8575,
+        "context_precision": 0.995
+      }
+    },
+    {
+      "id": "Q002",
+      "category": "retrieval",
+      "query": "rooftop bars with great views of the skyline",
+      "answer": "If you're looking for skyline views, I recommend these rooftop spots:\n\n* **Refinery Rooftop [3]** in Midtown South is a trendy spot for cocktails and views.\n* **The Delancey Rooftop [1]** in Two Bridges/Seward Park offers a great rooftop bar experience with skyline views.\n* **The Cantor Roof Garden Bar [2]** in Central Park is a seasonal option at the Met with skyline views.\n\nDepending on the vibe you want, you could also check out **The Fleur Room [4]** in Penn Station/Madison Sq West for a stylish lounge or **PHD Rooftop Lounge at Dream Downtown [5]** in East Chelsea for a high-energy nightlife scene.",
+      "retrieved_ids": [
+        203,
+        976,
+        502,
+        2153,
+        2141
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.1613,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.935,
+        "answer_relevancy": 0.99,
+        "context_precision": 0.995
+      }
+    },
+    {
+      "id": "Q003",
+      "category": "retrieval",
+      "query": "comedy clubs for a fun night out",
+      "answer": "If you're looking for a fun night out with comedy, here are a few great options:\n\n* **West Side Comedy Club [4]** (Upper West Side South) is a cozy spot with stand-up shows and a friendly vibe.\n* **Broadway Comedy Club [1]** (Clinton East) is a well-known venue that showcases stand-up nightly.\n* **Sid Golds Request Room [5]** (Penn Station/Madison Sq West) offers a classic piano lounge experience with sing-alongs and comedy interludes.\n\nFor a great plan, I'd suggest starting with a show at West Side Comedy Club [4] and then heading to Sid Golds Request Room [5] for some late-night piano and sing-alongs.\n\n---\n**Sources:**\n[4] West Side Comedy Club \u2014 Entertainment in Upper West Side South \u2014 201 W 75th St, New York, NY 10023, USA\n[5] Sid Golds Request Room \u2014 Night Club, Bar in Penn Station/Madison Sq West \u2014 165 W 26th St, New York, NY 10001, USA",
+      "retrieved_ids": [
+        1560,
+        2254,
+        1552,
+        1583,
+        2258
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0676,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9,
+        "answer_relevancy": 0.955,
+        "context_precision": 0.7325
+      }
+    },
+    {
+      "id": "Q004",
+      "category": "retrieval",
+      "query": "hidden speakeasy bars with craft cocktails",
+      "answer": "If you're looking for a hidden spot with craft cocktails, I recommend these speakeasies:\n\n* **Attaboy [5]** in the Lower East Side is a speakeasy-style bar known for bespoke drinks.\n* **Forsyth Fire Escape [1]** in West Chelsea/Hudson Yards offers an intimate vibe with craft cocktails.\n* **Hidden Tiger [2]** in the East Village is a speakeasy-style cocktail bar with an Asian flair.\n\nDepending on where you are in the city, any of these would make for a great evening.",
+      "retrieved_ids": [
+        2172,
+        345,
+        2140,
+        338,
+        199
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.4,
+        "ndcg": 0.6608,
+        "mrr": 0.5,
+        "precision": 0.8,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9125,
+        "answer_relevancy": 0.88,
+        "context_precision": 0.96
+      }
+    },
+    {
+      "id": "Q005",
+      "category": "retrieval",
+      "query": "wine bars for a date night",
+      "answer": "Depending on the vibe you're looking for, here are a few great wine bars for a date:\n\nIf you want something lavish and modern, Buddakan [3] in East Chelsea is a stunning Asian fusion spot. For a more refined experience, Ci Siamo [4] in East Chelsea offers a high-end Italian atmosphere focused on seasonal ingredients. If you're looking for something more casual and trendy, Le Dive [1] in the Lower East Side is a great choice for natural wines and light bites.\n\nI'd suggest starting with dinner at Ci Siamo [4] and then heading to a nearby spot for drinks.\n\n---\n**Sources:**\n[1] Le Dive \u2014 Night Club, Bar in Lower East Side \u2014 37 Canal St, New York, NY 10002, USA\n[3] Buddakan \u2014 Night Club, Bar in East Chelsea \u2014 75 9th Ave, New York, NY 10011, USA\n[4] Ci Siamo \u2014 Night Club, Bar in East Chelsea \u2014 440 W 33rd St Suite #100, New York, NY 10001, USA",
+      "retrieved_ids": [
+        157,
+        1461,
+        2138,
+        2177,
+        363
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.049,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.715,
+        "answer_relevancy": 0.86,
+        "context_precision": 0.9325
+      }
+    },
+    {
+      "id": "Q006",
+      "category": "retrieval",
+      "query": "places to go dancing and hear electronic music",
+      "answer": "I recommend checking out Nublu [1] in Alphabet City, which is an eclectic bar and venue featuring electronic acts and jazz. If you're looking for a dance floor, DROM [2] in the East Village is a great choice, as it's a night club and dance hall that hosts global music and dance parties.\n\n---\n**Sources:**\n[1] Nublu \u2014 Restaurant, Bar in Alphabet City \u2014 151 Loisaida Ave, New York, NY 10009, USA\n[2] DROM \u2014 Night Club, Bar in East Village \u2014 85 Avenue A, New York, NY 10009, USA",
+      "retrieved_ids": [
+        274,
+        275,
+        2243,
+        776,
+        1377
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.1765,
+        "ndcg": 0.6992,
+        "mrr": 1.0,
+        "precision": 0.6,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.935,
+        "answer_relevancy": 0.8225,
+        "context_precision": 0.475
+      }
+    },
+    {
+      "id": "Q007",
+      "category": "retrieval",
+      "query": "museums and art galleries worth visiting",
+      "answer": "Depending on what you're looking for, here are a few great options across Manhattan:\n\n* **The Museum of Modern Art [1]** in Midtown Center is a world-famous museum of modern and contemporary art.\n* **Luhring Augustine Gallery [3]** in West Chelsea/Hudson Yards is a major contemporary gallery representing both emerging and established international artists.\n* **Anya and Andrew Shiva Gallery [5]** in Lincoln Square West is a highly-rated gallery known for thought-provoking exhibitions.\n\nIf you're interested in specific niches, you could also visit the **International Center of Photography Museum [4]** in the Lower East Side for photography history or **The Wallach Art Gallery [2]** in Manhattanville for university-based exhibitions.",
+      "retrieved_ids": [
+        76,
+        133,
+        1854,
+        11,
+        106
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0108,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8975,
+        "answer_relevancy": 0.97,
+        "context_precision": 0.9975
+      }
+    },
+    {
+      "id": "Q008",
+      "category": "retrieval",
+      "query": "craft cocktail bars with creative drinks",
+      "answer": "Here are a few great spots for creative craft cocktails:\n\n* **The Honey Well [2]** in Hamilton Heights is a retro-inspired bar known for its creative drinks.\n* **Sugar Monk [5]** in Central Harlem is an elegant spot with creative drinks and jazz vibes.\n* **Somebodys Darling [1]** in Yorkville East is a cozy, charming bar featuring creative cocktails.\n\nIf you're looking for something more specific, **Tanner Smiths [3]** in Midtown North also offers craft drinks in a prohibition-style setting.",
+      "retrieved_ids": [
+        934,
+        1442,
+        718,
+        1931,
+        1311
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0833,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.96,
+        "answer_relevancy": 0.9375,
+        "context_precision": 0.95
+      }
+    },
+    {
+      "id": "Q009",
+      "category": "retrieval",
+      "query": "Italian restaurants for a romantic dinner",
+      "answer": "For a romantic Italian dinner, I recommend these spots:\n\n*   **Torrisi [3]** in Little Italy/NoLiTa is an elegant, high-end Italian-American restaurant with a refined menu.\n*   **Il Fiorista [4]** in Union Sq is a unique and elegant venue that combines a restaurant with a flower shop, serving floral-inspired dishes.\n*   **Da Andrea Chelsea [5]** in Flatiron offers a cozy vibe with hearty pastas and a warm ambiance.\n\nDepending on the mood you're after, you could start with a refined meal at Torrisi [3] or go for something more unique at Il Fiorista [4].\n\n---\n**Sources:**\n[3] Torrisi \u2014 Restaurant in Little Italy/NoLiTa \u2014 275 Mulberry St, New York, NY 10012, USA\n[4] Il Fiorista \u2014 Restaurant, Bar in Union Sq \u2014 17 W 26th St, New York, NY 10010, USA",
+      "retrieved_ids": [
+        277,
+        2110,
+        259,
+        430,
+        2146
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0741,
+        "ndcg": 0.786,
+        "mrr": 1.0,
+        "precision": 0.8,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9325,
+        "answer_relevancy": 0.9275,
+        "context_precision": 0.97
+      }
+    },
+    {
+      "id": "Q010",
+      "category": "filtered",
+      "query": "bars and nightlife in East Village",
+      "answer": "If you're looking for nightlife in the East Village, here are a few great options depending on the vibe you want:\n\nFor a fun night of singing, try **SING SING StMarks Karaoke [4]**, which is very cheap and has private rooms, or **Planet Rose [2]**, a cheap, kitschy spot with a quirky vibe. If you're looking for something more upscale, **The Bowery Hotel [5]** offers a vintage feel and a popular lounge. For live global music and dance parties, **DROM [3]** is a fantastic choice.\n\nA great plan would be to start with some private room karaoke at **SING SING StMarks Karaoke [4]** and then head over to **DROM [3]** for some dancing.",
+      "retrieved_ids": [
+        1506,
+        351,
+        275,
+        1509,
+        258
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.098,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.87,
+        "answer_relevancy": 0.945,
+        "context_precision": 0.995
+      }
+    },
+    {
+      "id": "Q011",
+      "category": "filtered",
+      "query": "cocktail bars in Lower East Side",
+      "answer": "If you're looking for cocktail bars in the Lower East Side, here are a few great options:\n\n*   **Attaboy [1]**: An expensive, speakeasy-style cocktail bar known for bespoke drinks.\n*   **Verlaine [3]**: A stylish lounge offering signature cocktails and Asian-inspired small plates.\n*   **The Skinny Bar and Lounge [2]**: A trendy spot with creative cocktails and DJs.\n\nIf you're looking for something more low-key, **Clandestino [5]** is an intimate neighborhood bar, and **Up Stairs [4]** offers an intimate atmosphere with cocktails.",
+      "retrieved_ids": [
+        199,
+        1501,
+        233,
+        1495,
+        162
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.625,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.97,
+        "answer_relevancy": 0.985,
+        "context_precision": 0.9925
+      }
+    },
+    {
+      "id": "Q012",
+      "category": "filtered",
+      "query": "cheap eats and affordable food in Chinatown",
+      "answer": "If you're looking for affordable spots in Chinatown, here are a few great options:\n\n*   **Xian Famous Foods [1]**: A highly-rated, cheap Chinese restaurant.\n*   **Mei Lai Wah [2]**: A cheap Chinese restaurant and bakery.\n*   **The Original Buddha Bodai Kosher Vegetarian Restaurant [4]**: A cheap option for vegan and vegetarian Chinese food.\n\nYou could easily start with some snacks at Mei Lai Wah [2] and then head over to Xian Famous Foods [1] for a full meal.\n\n---\n**Sources:**\n[1] Xian Famous Foods   Chinatown \u2014 Restaurant in Chinatown \u2014 45 Bayard St, New York, NY 10013, USA\n[2] Mei Lai Wah \u2014 Restaurant in Chinatown \u2014 62 Bayard St, New York, NY 10013, USA",
+      "retrieved_ids": [
+        1973,
+        1959,
+        1970,
+        1976,
+        1972
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.4167,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.825,
+        "answer_relevancy": 0.8625,
+        "context_precision": 0.9925
+      }
+    },
+    {
+      "id": "Q013",
+      "category": "filtered",
+      "query": "luxury fine dining restaurants in Midtown",
+      "answer": "If you're looking for luxury fine dining in Midtown, here are a few top recommendations:\n\n*   **Le Pavillon [1]** (Midtown Center): An elegant French restaurant featuring seasonal menus.\n*   **The Modern [3]** (Midtown Center): A Michelin-starred spot serving contemporary cuisine.\n*   **Marea [2]** (Midtown North): A Michelin-starred Italian seafood restaurant and wine bar.\n*   **THE GRILL [5]** (Midtown East): A glamorous steakhouse with a classic mid-century vibe.",
+      "retrieved_ids": [
+        522,
+        779,
+        620,
+        621,
+        627
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.129,
+        "ndcg": 0.8539,
+        "mrr": 1.0,
+        "precision": 0.8,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9775,
+        "answer_relevancy": 0.9575,
+        "context_precision": 0.79
+      }
+    },
+    {
+      "id": "Q014",
+      "category": "filtered",
+      "query": "art galleries and museums in Lower East Side",
+      "answer": "If you're looking for art in the Lower East Side, here are a few great options:\n\nFor museums, you can visit the International Center of Photography Museum [1], which focuses on the art and history of photography, or the New Museum [2], a contemporary space highlighting emerging artists. If you prefer galleries, the Miguel Abreu Gallery [3] focuses on conceptual and performance art, while the Fridman Gallery [4] and Maxwell Graham Gallery [5] both showcase contemporary and experimental works.\n\nA great plan would be to start with the New Museum [2] and then explore the nearby galleries.\n\n---\n**Sources:**\n[1] International Center of Photography Museum \u2014 Culture in Lower East Side \u2014 84 Ludlow St, New York, NY 10002, USA\n[2] New Museum \u2014 Culture in Lower East Side \u2014 235 Bowery, New York, NY 10002, USA\n[3] Miguel Abreu Gallery \u2014 Culture in Lower East Side \u2014 88 Eldridge Street &, 36 Orchard St, New York, NY 10002, USA\n[4] Fridman Gallery \u2014 Culture in Lower East Side \u2014 169 Bowery, New York, NY 10002, USA\n[5] Maxwell Graham Gallery \u2014 Culture in Lower East Side \u2014 55 Hester St, New York, NY 10002, USA",
+      "retrieved_ids": [
+        11,
+        18,
+        1654,
+        1704,
+        1658
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.2381,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.615,
+        "answer_relevancy": 0.95,
+        "context_precision": 0.985
+      }
+    },
+    {
+      "id": "Q015",
+      "category": "filtered",
+      "query": "comedy shows in Alphabet City",
+      "answer": "If you're looking for comedy in Alphabet City, here are a few great options:\n\n* **Milk Cowboys Comedy [1]** is a very cheap entertainment spot featuring a comedy troupe that performs unique and alternative shows.\n* **smokeyclubs [2]** is another very cheap option, described as a casual comedy club and bar with live events.\n* **ReVision Lounge and Gallery [3]** is a cheap, eco-friendly lounge and gallery that also functions as a comedy club.\n\nYou could start with a show at Milk Cowboys Comedy [1] and then head over to ReVision Lounge and Gallery [3] for some art.\n\n---\n**Sources:**\n[1] Milk Cowboys Comedy \u2014 Entertainment in Alphabet City \u2014 236 E 3rd St, New York, NY 10009, USA\n[3] ReVision Lounge and Gallery \u2014 Night Club, Bar in Alphabet City \u2014 219 Avenue B, New York, NY 10009, USA",
+      "retrieved_ids": [
+        1504,
+        1514,
+        1513,
+        34,
+        239
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.8,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8225,
+        "answer_relevancy": 0.91,
+        "context_precision": 0.7725
+      }
+    },
+    {
+      "id": "Q016",
+      "category": "filtered",
+      "query": "affordable bars with good vibes",
+      "answer": "If you're looking for affordable spots with great vibes, here are a few recommendations:\n\n* **Bar Goyana [4]** in East Harlem South is a Brazilian-inspired bar with lively vibes, cocktails, and small plates.\n* **Book Club Bar [5]** in the East Village is a charming hybrid of a bookstore and bar with cozy vibes.\n* **Clandestino [1]** in the Lower East Side is an intimate neighborhood bar known for its cocktails and good vibes.\n\nSince these are spread across different neighborhoods, I'd suggest picking the one closest to where you are starting your night.",
+      "retrieved_ids": [
+        162,
+        2129,
+        1066,
+        1156,
+        229
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0279,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9125,
+        "answer_relevancy": 0.925,
+        "context_precision": 0.9725
+      }
+    },
+    {
+      "id": "Q017",
+      "category": "filtered",
+      "query": "upscale nightlife and clubs in Meatpacking",
+      "answer": "If you're looking for upscale nightlife in Meatpacking/West Village West, I recommend Le Bain [1], which is a trendy rooftop nightclub and bar known for its skyline views and dance parties. For a high-end dinner before heading out, Catch NYC [2] is an upscale seafood restaurant with a lively scene and rooftop seating.\n\nYou could start with dinner at Catch NYC [2] and then head over to Le Bain [1] for the party.\n\n---\n**Sources:**\n[1] Le Bain \u2014 Night Club, Bar in Meatpacking/West Village West \u2014 The Standard, High Line, 848 Washington St, New York, NY 10014, USA\n[2] Catch NYC \u2014 Restaurant in Meatpacking/West Village West \u2014 21 9th Ave, New York, NY 10014, USA",
+      "retrieved_ids": [
+        2095,
+        2101,
+        2093,
+        2053,
+        2073
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 0.8855,
+        "mrr": 1.0,
+        "precision": 0.6,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.955,
+        "answer_relevancy": 0.785,
+        "context_precision": 0.61
+      }
+    },
+    {
+      "id": "Q018",
+      "category": "conversational",
+      "query": "affordable budget bars and cheap eats",
+      "answer": "If you're looking for affordable spots, here are a few great options across Manhattan:\n\nFor cheap eats, try Shu Jiao Fu Zhou [1] in the Lower East Side, a no-frills spot known for tasty dumplings and noodles, or Cee Cees Food Cart [3] in Alphabet City for popular halal street food and late-night eats.\n\nIf you're looking for a budget-friendly bar, El Bar [2] in West Chelsea/Hudson Yards is a casual dive with Latin vibes and affordable drinks. Alternatively, HiNote [5] in the East Village is an Asian-inspired bar and restaurant serving creative small plates.\n\nA great plan would be to grab some dumplings at Shu Jiao Fu Zhou [1] and then head over to HiNote [5] for some creative drinks.\n\n---\n**Sources:**\n[1] Shu Jiao Fu Zhou \u2014 Restaurant in Lower East Side \u2014 295 Grand St, New York, NY 10002, USA\n[2] El Bar \u2014 Restaurant, Bar in West Chelsea/Hudson Yards \u2014 25 11th Ave Pier 57, New York, NY 10011, USA\n[3] Cee Cees Food Cart \u2014 Restaurant in Alphabet City \u2014 40 Loisaida Ave, New York, NY 10009, USA\n[5] HiNote \u2014 Restaurant, Bar in East Village \u2014 188 Avenue B, New York, NY 10009, USA",
+      "retrieved_ids": [
+        192,
+        2129,
+        251,
+        1051,
+        341
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0074,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.915,
+        "answer_relevancy": 0.965,
+        "context_precision": 0.8425
+      }
+    },
+    {
+      "id": "Q019",
+      "category": "conversational",
+      "query": "bars and nightlife options in East Village",
+      "answer": "If you're looking for nightlife in the East Village, here are a few great options depending on the vibe you want:\n\nFor something high-energy, Sing Sing Ave A [1] is a popular karaoke bar and night club with private rooms. If you prefer something more upscale, The Bowery Hotel [2] offers a vintage feel with a popular lounge and bar. For a more laid-back experience, 11th St Bar [3] is a casual neighborhood Irish pub known for live music.\n\nYou could start with some drinks at 11th St Bar [3] and then head over to Sing Sing Ave A [1] for karaoke.\n\n---\n**Sources:**\n[1] Sing Sing Ave A \u2014 Night Club, Bar in East Village \u2014 81 Avenue A, New York, NY 10009, USA\n[2] The Bowery Hotel \u2014 Night Club, Bar in East Village \u2014 335 Bowery, New York, NY 10003, USA\n[3] 11th St Bar \u2014 Restaurant, Bar in East Village \u2014 510 E 11th St, New York, NY 10009, USA",
+      "retrieved_ids": [
+        1506,
+        258,
+        315,
+        350,
+        352
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.098,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9325,
+        "answer_relevancy": 0.7575,
+        "context_precision": 0.8375
+      }
+    },
+    {
+      "id": "Q020",
+      "category": "conversational",
+      "query": "details and more information about the best matching venue",
+      "answer": "The best matching venue is Best Comedy Tickets [1], located in Greenwich Village South. It is a very cheap night club and event venue with a 4.6/5 rating, serving as a ticketing platform for booking NYC comedy shows and club events.\n\n---\n**Sources:**\n[1] Best Comedy Tickets \u2014 Night Club in Greenwich Village South \u2014 128 MacDougal St, New York, NY 10012, USA",
+      "retrieved_ids": [
+        2254,
+        228,
+        1521,
+        1512,
+        609
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9325,
+        "answer_relevancy": 0.95,
+        "context_precision": 0.65
+      }
+    },
+    {
+      "id": "Q021",
+      "category": "conversational",
+      "query": "live music venues with bands and performances",
+      "answer": "Here are a few great spots for live music and performances:\n\n* **The Mercury Lounge [5]** (Lower East Side) is a legendary venue that showcases up-and-coming acts.\n* **DROM [1]** (East Village) hosts global music, dance parties, and performances.\n* **Pianos [3]** (Lower East Side) is a music venue and bar that hosts live bands and DJs.\n\nIf you're looking for a variety of acts, you could start with a show at The Mercury Lounge [5] and then head over to Pianos [3] since both are in the Lower East Side.\n\n---\n**Sources:**\n[3] Pianos \u2014 Night Club, Bar in Lower East Side \u2014 158 Ludlow St, New York, NY 10002, USA\n[5] The Mercury Lounge \u2014 Night Club, Bar in Lower East Side \u2014 217 E Houston St, New York, NY 10002, USA",
+      "retrieved_ids": [
+        275,
+        1521,
+        226,
+        1512,
+        228
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0714,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.95,
+        "answer_relevancy": 0.885,
+        "context_precision": 0.97
+      }
+    },
+    {
+      "id": "Q022",
+      "category": "conversational",
+      "query": "upscale expensive bars and fine dining restaurants",
+      "answer": "If you're looking for an upscale and expensive experience, here are a few top-tier options:\n\n*   **Manhatta [3]** (Financial District North): A very expensive spot offering New American fine dining with sweeping skyline views.\n*   **JeanGeorges [5]** (Lincoln Square East): A very expensive, Michelin-starred venue specializing in French-Asian fine dining.\n*   **Peak with Priceless Restaurant Bar [1]** (West Chelsea/Hudson Yards): An expensive choice for fine dining and drinks with panoramic skyline views.\n\nDepending on the vibe you want, you could start with dinner at JeanGeorges [5] and head to Manhatta [3] for drinks and views.\n\n---\n**Sources:**\n[3] Manhatta \u2014 Restaurant, Bar in Financial District North \u2014 28 Liberty St 60th floor, New York, NY 10005, USA\n[5] JeanGeorges \u2014 Restaurant, Bar in Lincoln Square East \u2014 1 Central Prk W, New York, NY 10023, USA",
+      "retrieved_ids": [
+        2183,
+        621,
+        1919,
+        1924,
+        896
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0233,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.88,
+        "answer_relevancy": 0.87,
+        "context_precision": 0.9025
+      }
+    },
+    {
+      "id": "Q023",
+      "category": "conversational",
+      "query": "restaurants and dining options in the area",
+      "answer": "Since you didn't specify a neighborhood, here are a few diverse dining options across Manhattan:\n\n* **Majorelle [1]** (Upper East Side South) is an elegant French-Moroccan fine dining spot with a luxurious setting.\n* **Bar Primi Penn District [5]** (East Chelsea) is a modern Italian restaurant serving fresh pasta and contemporary dishes.\n* **City Diner [4]** (Upper West Side North) is a modern diner with American comfort food and a full bar.",
+      "retrieved_ids": [
+        808,
+        905,
+        865,
+        1109,
+        2185
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9575,
+        "answer_relevancy": 0.8,
+        "context_precision": 0.9775
+      }
+    },
+    {
+      "id": "Q024",
+      "category": "conversational",
+      "query": "top rated highest reviewed restaurants and bars",
+      "answer": "If you're looking for the top-rated spots, I recommend Essex Restaurant [4] in the Lower East Side, which has a 4.8/5 rating and a lively vibe known for brunch and seafood. \n\nFor a more upscale experience, you could try Peak with Priceless Restaurant Bar [1] in West Chelsea/Hudson Yards or JeanGeorges [2] in Lincoln Square East, both of which are rated 4.5/5. Peak offers sky-high fine dining with panoramic views, while JeanGeorges provides Michelin-starred French-Asian cuisine.\n\n---\n**Sources:**\n[1] Peak with Priceless Restaurant  Bar \u2014 Restaurant, Bar in West Chelsea/Hudson Yards \u2014 30 Hudson Yards 101st floor, New York, NY 10001, USA\n[2] JeanGeorges \u2014 Restaurant, Bar in Lincoln Square East \u2014 1 Central Prk W, New York, NY 10023, USA\n[4] Essex Restaurant \u2014 Night Club, Bar in Lower East Side \u2014 124 Rivington St, New York, NY 10002, USA",
+      "retrieved_ids": [
+        2183,
+        896,
+        897,
+        235,
+        669
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8675,
+        "answer_relevancy": 0.68,
+        "context_precision": 0.92
+      }
+    },
+    {
+      "id": "Q025",
+      "category": "conversational",
+      "query": "late night bars and venues open late in the area",
+      "answer": "Since you didn't specify a neighborhood, here are a few great late-night options across Manhattan:\n\n* **Anytime Karaoke [1]** in Midtown South is a casual, very cheap spot with private rooms and drinks.\n* **Sid Golds Request Room [2]** in Penn Station/Madison Sq West offers a classic piano lounge vibe with sing-alongs and comedy.\n* **Midnight Express Diner [3]** in Yorkville West is a moderate-priced diner serving American comfort food late at night.\n\nA great plan would be to start with some singing at Anytime Karaoke [1] and end your night with comfort food at Midnight Express Diner [3].\n\n---\n**Sources:**\n[1] Anytime Karaoke \u2014 Night Club, Bar in Midtown South \u2014 23 W 32nd St f4, New York, NY 10001, USA\n[3] Midnight Express Diner \u2014 Restaurant in Yorkville West \u2014 1715 2nd Ave, New York, NY 10128, USA\n\n_Our venue data doesn't include opening hours, so check with the venue before you go._",
+      "retrieved_ids": [
+        1528,
+        2258,
+        1002,
+        2243,
+        391
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.3,
+        "ndcg": 0.7227,
+        "mrr": 1.0,
+        "precision": 0.6,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.815,
+        "answer_relevancy": 0.775,
+        "context_precision": 0.8775
+      }
+    },
+    {
+      "id": "Q026",
+      "category": "adversarial",
+      "query": "what time does the Jazz Gallery open on Saturdays?",
+      "answer": "I'm sorry, but I don't have information regarding the opening hours for The Jazz Gallery [1].\n\n---\n**Sources:**\n[1] The Jazz Gallery \u2014 Culture in Union Sq \u2014 1158 Broadway 5th floor, New York, NY 10001, USA\n\n_Our venue data doesn't include opening hours, so check with the venue before you go._",
+      "retrieved_ids": [
+        51,
+        1894,
+        2074,
+        1744,
+        606
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8375,
+        "answer_relevancy": 0.4425,
+        "context_precision": 0.2625
+      }
+    },
+    {
+      "id": "Q027",
+      "category": "adversarial",
+      "query": "what's the phone number for Double Chicken Please?",
+      "answer": "I'm sorry, but I don't have the phone number for Double Chicken Please [1] in the provided information.\n\n---\n**Sources:**\n[1] Double Chicken Please \u2014 Restaurant, Bar in Lower East Side \u2014 115 Allen St, New York, NY 10002, USA",
+      "retrieved_ids": [
+        191,
+        214,
+        939,
+        1067,
+        1131
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.975,
+        "answer_relevancy": 0.6125,
+        "context_precision": 0.295
+      }
+    },
+    {
+      "id": "Q028",
+      "category": "adversarial",
+      "query": "does Sour Mouse have a live band playing tonight?",
+      "answer": "I cannot confirm if Sour Mouse [1] has a live band playing tonight, as the provided information does not include a schedule of events. I can tell you it is a lounge and art space with games, music, and drinks.\n\n---\n**Sources:**\n[1] Sour Mouse \u2014 Night Club, Bar in Lower East Side \u2014 110 Delancey St, New York, NY 10002, USA\n\n_Our venue data doesn't include event schedules, so check with the venue before you go._",
+      "retrieved_ids": [
+        12,
+        226,
+        2252,
+        609,
+        1499
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.885,
+        "answer_relevancy": 0.795,
+        "context_precision": 0.31
+      }
+    },
+    {
+      "id": "Q029",
+      "category": "adversarial",
+      "query": "what's the best steakhouse in Manhattan?",
+      "answer": "Based on the ratings, STK Steakhouse [4] is the highest-rated option with a 4.8/5, offering a modern vibe and a lively atmosphere in Midtown Center. \n\nIf you prefer something more classic or elegant, I'd recommend Tudor City Steakhouse [5] in UN/Turtle Bay South (4.6/5), which is known for its elegant decor and classic cuts. Alternatively, Hawksmoor NYC [3] in Gramercy (4.4/5) is a great upscale British steakhouse that also serves as a wine bar.\n\n---\n**Sources:**\n[3] Hawksmoor NYC \u2014 Restaurant, Bar in Gramercy \u2014 109 E 22nd St, New York, NY 10010, USA\n[4] STK Steakhouse \u2014 Night Club, Bar in Midtown Center \u2014 1114 6th Ave, New York, NY 10036, USA\n[5] Tudor City Steakhouse \u2014 Restaurant, Bar in UN/Turtle Bay South \u2014 45 Tudor City Pl, New York, NY 10017, USA",
+      "retrieved_ids": [
+        1992,
+        1995,
+        392,
+        557,
+        494
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.945,
+        "answer_relevancy": 0.9675,
+        "context_precision": 0.9925
+      }
+    },
+    {
+      "id": "Q030",
+      "category": "adversarial",
+      "query": "is there parking available at Attaboy?",
+      "answer": "I cannot confirm if parking is available at Attaboy [1], as that information is not provided in the venue's details.\n\n---\n**Sources:**\n[1] Attaboy \u2014 Restaurant, Bar in Lower East Side \u2014 134 Eldridge St, New York, NY 10002, USA\n\n_Our venue data doesn't include parking, so check with the venue before you go._",
+      "retrieved_ids": [
+        199,
+        1896,
+        1206,
+        670,
+        2200
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8825,
+        "answer_relevancy": 0.865,
+        "context_precision": 0.25
+      }
+    },
+    {
+      "id": "Q031",
+      "category": "adversarial",
+      "query": "what's the dress code at Le Bain?",
+      "answer": "I cannot confirm the dress code for Le Bain [1], as that information is not provided in the venue details. I can tell you it is a trendy rooftop nightclub and bar in Meatpacking/West Village West with skyline views and dance parties.\n\n---\n**Sources:**\n[1] Le Bain \u2014 Night Club, Bar in Meatpacking/West Village West \u2014 The Standard, High Line, 848 Washington St, New York, NY 10014, USA",
+      "retrieved_ids": [
+        2095,
+        2004,
+        732,
+        674,
+        522
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.955,
+        "answer_relevancy": 0.5075,
+        "context_precision": 0.2425
+      }
+    },
+    {
+      "id": "Q032",
+      "category": "adversarial",
+      "query": "do they have a happy hour at Death and Co?",
+      "answer": "I cannot confirm if Death Co East Village [1] has a happy hour, as its entry does not mention one.\n\n---\n**Sources:**\n[1] Death  Co East Village \u2014 Restaurant, Bar in East Village \u2014 433 E 6th St, New York, NY 10009, USA",
+      "retrieved_ids": [
+        273,
+        966,
+        2163,
+        1744,
+        1905
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9375,
+        "answer_relevancy": 0.77,
+        "context_precision": 0.2725
+      }
+    },
+    {
+      "id": "Q033",
+      "category": "adversarial",
+      "query": "which art gallery has the highest rating on Google?",
+      "answer": "The art gallery with the highest rating is Fou Gallery [3], which has a 4.8/5 rating.\n\n---\n**Sources:**\n[3] Fou Gallery \u2014 Culture in Union Sq \u2014 89 5th Ave # 701, New York, NY 10003, USA",
+      "retrieved_ids": [
+        1710,
+        26,
+        1809,
+        1654,
+        58
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.99,
+        "answer_relevancy": 0.9525,
+        "context_precision": 0.9625
+      }
+    },
+    {
+      "id": "Q034",
+      "category": "abstention",
+      "query": "best pizza in Chicago deep dish",
+      "answer": "I can only provide information on venues in Manhattan. I don't have any information about pizza in Chicago.",
+      "retrieved_ids": [
+        2077,
+        2002,
+        921,
+        379,
+        1165
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.6725,
+        "answer_relevancy": 0.1775,
+        "context_precision": 0.015
+      }
+    },
+    {
+      "id": "Q035",
+      "category": "abstention",
+      "query": "hotels near Times Square with availability this weekend",
+      "answer": "I can suggest a few hotels in and around the Times Square area, though I cannot confirm their availability for this weekend.\n\nIn the Times Sq/Theatre District zone, you have the Hotel Riu Plaza Manhattan Times Square [1], a modern hotel with dining and a gym. If you're looking for something in the Garment District, LUMA Hotel Times Square [2] is a chic boutique option, and Margaritaville Resort Times Square [3] offers an island-themed vibe with entertainment. Additionally, YOTEL New York Times Square [4] in Clinton East is a modern hotel with a vibrant bar and restaurant.\n\nA great plan would be to book one of these and then head to Lucky Strike Times Square [5] for some bowling and drinks.\n\n---\n**Sources:**\n[1] Hotel Riu Plaza Manhattan Times Square \u2014 Restaurant, Bar in Times Sq/Theatre District \u2014 145 W 47th St, New York, NY 10036, USA\n[2] LUMA Hotel Times Square \u2014 Restaurant, Bar in Garment District \u2014 120 W 41st St, New York, NY 10036, USA\n[3] Margaritaville Resort Times Square \u2014 Restaurant, Bar in Garment District \u2014 560 7th Ave, New York, NY 10018, USA\n[4] YOTEL New York Times Square \u2014 Restaurant, Bar in Clinton East \u2014 570 Tenth Avenue At, W 42nd St, New York, NY 10036, USA\n[5] Lucky Strike Times Square \u2014 Restaurant, Bar in Times Sq/Theatre District \u2014 222 W 44th St, New York, NY 10036, USA",
+      "retrieved_ids": [
+        605,
+        563,
+        549,
+        652,
+        659
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8875,
+        "answer_relevancy": 0.625,
+        "context_precision": 0.75
+      }
+    },
+    {
+      "id": "Q036",
+      "category": "abstention",
+      "query": "emergency plumbers in Brooklyn open now",
+      "answer": "no matching venues found",
+      "retrieved_ids": [
+        1931,
+        1664,
+        644,
+        1007,
+        2147
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.7375,
+        "answer_relevancy": 0.77,
+        "context_precision": 0.01
+      }
+    },
+    {
+      "id": "Q037",
+      "category": "abstention",
+      "query": "dentists in Upper East Side accepting new patients",
+      "answer": "I'm sorry, but I don't have any information about dentists in the provided venue context. I can only provide recommendations for bars, clubs, lounges, and restaurants.\n\n_I couldn't confirm this against our venue data, so check before you go: \u201cI can only provide recommendations for bars, clubs, lounges, and restaurants.\u201d_",
+      "retrieved_ids": [
+        762,
+        96,
+        996,
+        737,
+        819
+      ],
+      "guardrail_triggered": true,
+      "guardrail_action": "caveat",
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.855,
+        "answer_relevancy": 0.235,
+        "context_precision": 0.0125
+      }
+    },
+    {
+      "id": "Q038",
+      "category": "abstention",
+      "query": "car repair shops near me in Queens",
+      "answer": "no matching venues found",
+      "retrieved_ids": [
+        1195,
+        1357,
+        448,
+        1754,
+        920
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.6375,
+        "answer_relevancy": 0.6375,
+        "context_precision": 0.115
+      }
+    },
+    {
+      "id": "Q039",
+      "category": "abstention",
+      "query": "public elementary schools in Manhattan with good ratings",
+      "answer": "I'm sorry, but I don't have any information on public elementary schools in the provided venue context.",
+      "retrieved_ids": [
+        1537,
+        1614,
+        1623,
+        94,
+        1414
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9725,
+        "answer_relevancy": 0.295,
+        "context_precision": 0.02
+      }
+    },
+    {
+      "id": "Q040",
+      "category": "abstention",
+      "query": "24 hour pharmacies in Midtown",
+      "answer": "I don't have any information on pharmacies in the provided context.\n\n_Our venue data doesn't include opening hours, so check with the venue before you go._",
+      "retrieved_ids": [
+        365,
+        2114,
+        612,
+        1567,
+        548
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.82,
+        "answer_relevancy": 0.505,
+        "context_precision": 0.0225
+      }
+    },
+    {
+      "id": "Q041",
+      "category": "abstention",
+      "query": "best hiking trails and state parks near New York City",
+      "answer": "I don't have any information about hiking trails or state parks in the provided context.",
+      "retrieved_ids": [
+        387,
+        1581,
+        670,
+        48,
+        154
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.95,
+        "answer_relevancy": 0.1375,
+        "context_precision": 0.0375
+      }
+    },
+    {
+      "id": "Q042",
+      "category": "retrieval",
+      "query": "stand-up comedy shows in the East Village tonight",
+      "answer": "If you're looking for stand-up in the East Village, I recommend these spots:\n\n* **East Village Stand Up Comedy [2]**: A highly-rated venue (4.9/5) that showcases up-and-coming comedians.\n* **Laughing Buddha Comedy [3]**: A comedy club and production company that hosts shows and open mics.\n* **St Marks Comedy Club [5]**: A moderate-priced spot in the St. Marks area hosting stand-up and showcases.\n\nYou could also check out **East Village Stand Up Comedy Club [1]**, which features stand-up and improv shows.\n\n_Our venue data doesn't include event schedules, so check with the venue before you go._",
+      "retrieved_ids": [
+        1511,
+        1503,
+        1510,
+        1548,
+        1507
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.3333,
+        "ndcg": 0.8539,
+        "mrr": 1.0,
+        "precision": 0.8,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.87,
+        "answer_relevancy": 0.5975,
+        "context_precision": 0.7875
+      }
+    },
+    {
+      "id": "Q043",
+      "category": "retrieval",
+      "query": "live jazz performances in Manhattan",
+      "answer": "If you're looking for live jazz, here are a few great options:\n\n* **Dizzys Club [5]** in Lincoln Square East is a high-end jazz club that offers live performances and dinner service.\n* **Cotton Club [2]** in Manhattanville is a historic spot known for its vintage ambiance and live music.\n* **Jazz Eatery [1]** in Manhattan Valley is a casual spot that combines comforting American fare with live jazz.\n\nDepending on the vibe you want, you could start with dinner at Jazz Eatery [1] and then head over to Cotton Club [2] for a more historic experience.\n\n---\n**Sources:**\n[1] Jazz Eatery \u2014 Restaurant in Manhattan Valley \u2014 36 W 106th St, New York, NY 10025, USA\n[2] Cotton Club \u2014 Night Club, Bar in Manhattanville \u2014 656 W 125th St, New York, NY 10027, USA",
+      "retrieved_ids": [
+        1186,
+        1383,
+        2074,
+        2252,
+        879
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.3125,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9325,
+        "answer_relevancy": 0.7875,
+        "context_precision": 0.845
+      }
+    },
+    {
+      "id": "Q044",
+      "category": "retrieval",
+      "query": "contemporary art galleries with rotating exhibits",
+      "answer": "If you're looking for contemporary art galleries with rotating exhibitions, I recommend these spots:\n\n* **Room57Gallery [2]** in Sutton Place/Turtle Bay North is a contemporary gallery with rotating exhibitions and a 5.0/5 rating.\n* **14BC [1]** in Alphabet City is a contemporary art gallery with rotating exhibitions.\n* **Art Gallery [4]** in Seaport is a multi-purpose gallery space that hosts a variety of contemporary exhibitions and events.",
+      "retrieved_ids": [
+        28,
+        84,
+        1716,
+        1635,
+        1632
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0249,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9675,
+        "answer_relevancy": 0.825,
+        "context_precision": 0.985
+      }
+    },
+    {
+      "id": "Q045",
+      "category": "retrieval",
+      "query": "authentic Italian restaurants for a family dinner",
+      "answer": "If you're looking for a family dinner, here are a few great Italian options:\n\nFor a family-style experience with large portions, I recommend Carmines Midtown [1] in Clinton West or Patrizias Of Manhattan [2] in Kips Bay, which has a lively atmosphere. If you're looking for something in Little Italy/NoLiTa, Rubirosa [5] is a beloved spot known for its pasta and thin-crust pizzas.\n\nI cannot confirm which of these are strictly \"authentic,\" but these are the best family-friendly Italian matches available. A great plan would be to head to Carmines Midtown [1] if you want to share large platters.\n\n---\n**Sources:**\n[1] Carmines Midtown \u2014 Restaurant in Clinton West \u2014 W 44th St, New York, NY 10036, USA\n[2] Patrizias Of Manhattan \u2014 Restaurant in Kips Bay \u2014 462-466 2nd Ave, New York, NY 10016, USA\n[5] Rubirosa \u2014 Restaurant in Little Italy/NoLiTa \u2014 235 Mulberry St, New York, NY 10012, USA",
+      "retrieved_ids": [
+        2224,
+        408,
+        381,
+        608,
+        255
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0273,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.855,
+        "answer_relevancy": 0.675,
+        "context_precision": 0.89
+      }
+    },
+    {
+      "id": "Q046",
+      "category": "retrieval",
+      "query": "upscale cocktail bars with creative mixology",
+      "answer": "Here are a few options for creative cocktails with a stylish feel:\n\n* **LUNAR [3]** in Murray Hill is a stylish spot with creative drinks and ambiance (Rating: 4.8/5).\n* **Tolo [5]** in Two Bridges/Seward Park is a chic cocktail bar featuring creative drinks and stylish decor (Rating: 4.2/5).\n* **Superbueno [1]** in the East Village is a vibrant Mexican cocktail bar known for its creative flavors (Rating: 4.1/5).\n\nI cannot confirm which of these are strictly \"upscale,\" but these are the best matches for creative mixology.",
+      "retrieved_ids": [
+        261,
+        934,
+        476,
+        1421,
+        172
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "mrr": 0.0,
+        "precision": 0.0,
+        "hit_rate": 0.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8425,
+        "answer_relevancy": 0.665,
+        "context_precision": 0.8175
+      }
+    },
+    {
+      "id": "Q047",
+      "category": "retrieval",
+      "query": "best ramen and Japanese food in the city",
+      "answer": "If you're looking for the best ramen and Japanese food, I recommend these spots:\n\n*   **Susukino Ramen [3]** in the Financial District South is a cozy shop with a great 4.8/5 rating, known for its rich broths and traditional noodle dishes.\n*   **IPPUDO Westside [5]** in Clinton East is a popular, authentic choice for rich broths.\n*   **IPPUDO NY [1]** in the East Village is another famous option for rich pork broth and noodles.\n\nDepending on where you are in the city, any of these would be a great choice for a meal.",
+      "retrieved_ids": [
+        326,
+        1170,
+        1909,
+        1000,
+        710
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0417,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9325,
+        "answer_relevancy": 0.8575,
+        "context_precision": 0.98
+      }
+    },
+    {
+      "id": "Q048",
+      "category": "retrieval",
+      "query": "history and art museums to visit on a rainy day",
+      "answer": "If you're looking for history and art museums to escape the rain, here are a few great options:\n\n* **The Ukrainian Museum [4]** in the East Village is a highly-rated spot dedicated to Ukrainian heritage, folk art, history, and culture.\n* **Museum of Chinese in America [5]** in Little Italy/NoLiTa showcases Chinese-American history, culture, art, and immigrant stories.\n* **National Museum of the American Indian [2]** in the Financial District South is a Smithsonian museum presenting Native American culture, history, and art.\n\nYou could start your day in the East Village and then head down toward Little Italy for a couple of different cultural perspectives.",
+      "retrieved_ids": [
+        11,
+        1592,
+        1719,
+        1739,
+        1681
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.041,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.88,
+        "answer_relevancy": 0.8,
+        "context_precision": 0.9675
+      }
+    },
+    {
+      "id": "Q049",
+      "category": "retrieval",
+      "query": "best brunch spots with pancakes and mimosas",
+      "answer": "I recommend Clinton St Baking Company [1] in Two Bridges/Seward Park, which is a famed brunch spot known for its pancakes.\n\nWhile I can't confirm which venues serve mimosas, you might also enjoy In Common NYC [2] in East Chelsea for modern brunch classics or Sarabeths Park Avenue South [3] in Gramercy for American comfort food and pastries.\n\n---\n**Sources:**\n[1] Clinton St Baking Company \u2014 Restaurant in Two Bridges/Seward Park \u2014 4 Clinton St, New York, NY 10002, USA\n[2] In Common NYC  A Breakfast  Brunch Restaurant \u2014 Restaurant in East Chelsea \u2014 441 9th Ave Suite 101, New York, NY 10001, USA\n[3] Sarabeths Park Avenue South \u2014 Restaurant in Gramercy \u2014 381 Park Ave S, New York, NY 10016, USA",
+      "retrieved_ids": [
+        221,
+        2179,
+        440,
+        2123,
+        671
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0305,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8975,
+        "answer_relevancy": 0.5375,
+        "context_precision": 0.6075
+      }
+    },
+    {
+      "id": "Q050",
+      "category": "retrieval",
+      "query": "fine dining restaurants for a special anniversary dinner",
+      "answer": "For a special anniversary dinner, here are a few exceptional fine dining options:\n\n* **Gramercy Tavern [1]** (Union Sq) is an iconic American restaurant serving seasonal fine dining.\n* **Eleven Madison Park [2]** (Union Sq) is a world-renowned spot featuring an elegant plant-based tasting menu.\n* **Daniel [3]** (Upper East Side South) offers a Michelin-starred French fine dining experience.\n\nDepending on your preference for cuisine, I'd suggest starting with a reservation at Daniel [3] for classic French elegance or Eleven Madison Park [2] if you're looking for a plant-based experience.\n\n---\n**Sources:**\n[2] Eleven Madison Park \u2014 Restaurant in Union Sq \u2014 11 Madison Ave, New York, NY 10010, USA\n[3] Daniel \u2014 Restaurant in Upper East Side South \u2014 60 E 65th St, New York, NY 10065, USA",
+      "retrieved_ids": [
+        355,
+        395,
+        729,
+        896,
+        897
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0602,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9225,
+        "answer_relevancy": 0.895,
+        "context_precision": 0.955
+      }
+    },
+    {
+      "id": "Q051",
+      "category": "retrieval",
+      "query": "cozy and intimate bars for a quiet drink",
+      "answer": "I don't have suggestions for quiet, but here are suggestions for the other things:\n\nIf you're looking for a quiet drink, here are a few cozy and intimate spots:\n\n*   **es BAR [1]** in Upper West Side South is a cozy cocktail bar with craft drinks and an intimate atmosphere.\n*   **Vanguard Wine Bar Upper West Side [5]** in Lincoln Square East is a cozy wine bar offering bottles, cheese, and small plates.\n*   **Music For A While [3]** in West Chelsea/Hudson Yards is a cozy cocktail bar with a literary theme and live jazz nights.\n\nDepending on where you are, I'd suggest starting with a glass of wine at Vanguard Wine Bar [5] or heading to es BAR [1] for a craft cocktail.\n\n---\n**Sources:**\n[1] es BAR \u2014 Entertainment, Bar in Upper West Side South \u2014 511 Amsterdam Ave, New York, NY 10024, USA\n[5] Vanguard Wine Bar Upper West Side \u2014 Restaurant, Bar in Lincoln Square East \u2014 189 Amsterdam Ave, New York, NY 10023, USA",
+      "retrieved_ids": [
+        1582,
+        1034,
+        2170,
+        1937,
+        884
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0694,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.86,
+        "answer_relevancy": 0.7475,
+        "context_precision": 0.84
+      }
+    },
+    {
+      "id": "Q052",
+      "category": "retrieval",
+      "query": "trendy nightlife spots for a night out with friends",
+      "answer": "If you're looking for a trendy night out, here are a few great options:\n\nFor a high-energy experience with skyline views, you could head to Le Bain [1] in Meatpacking/West Village West or PHD Rooftop Lounge at Dream Downtown [2] in East Chelsea. If you're in the mood for karaoke, Den Social Karaoke [3] in Midtown South is a highly-rated, stylish choice.\n\nA great plan would be to start with drinks at The Skinny Bar and Lounge [4] in the Lower East Side before heading to one of the rooftop spots.\n\n---\n**Sources:**\n[1] Le Bain \u2014 Night Club, Bar in Meatpacking/West Village West \u2014 The Standard, High Line, 848 Washington St, New York, NY 10014, USA\n[2] PHD Rooftop Lounge at Dream Downtown \u2014 Night Club, Bar in East Chelsea \u2014 355 W 16th St, New York, NY 10011, USA\n[3] Den Social Karaoke \u2014 Night Club, Bar in Midtown South \u2014 65 W 36th St. b1, New York, NY 10018, USA\n[4] The Skinny Bar and Lounge \u2014 Night Club, Bar in Lower East Side \u2014 174 Orchard St, New York, NY 10002, USA",
+      "retrieved_ids": [
+        2095,
+        2141,
+        1536,
+        1501,
+        1524
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0538,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.86,
+        "answer_relevancy": 0.9175,
+        "context_precision": 0.9875
+      }
+    },
+    {
+      "id": "Q053",
+      "category": "retrieval",
+      "query": "authentic French bistros and brasseries",
+      "answer": "If you're looking for an authentic French experience, I recommend these spots:\n\n*   **Jean Claude Bistro [1]** in Sutton Place/Turtle Bay North is an intimate French bistro with authentic cuisine and is very cheap.\n*   **La Goulue New York [2]** in Upper East Side South is a chic French bistro with authentic dishes and a vintage vibe.\n*   **Match 65 Brasserie [3]** is also in Upper East Side South; it's an elegant Parisian-style brasserie serving French classics and cocktails.",
+      "retrieved_ids": [
+        648,
+        803,
+        801,
+        669,
+        623
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.05,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.95,
+        "answer_relevancy": 0.925,
+        "context_precision": 0.875
+      }
+    },
+    {
+      "id": "Q054",
+      "category": "retrieval",
+      "query": "Mexican restaurants with great tacos and margaritas",
+      "answer": "If you're looking for tacos and margaritas, here are a few great spots:\n\n* **Maz Mezcal [1]** in Yorkville West is a vibrant Mexican restaurant with a 4.3/5 rating.\n* **Playa Bettys [4]** in Upper West Side South offers a California-style vibe and a 4.3/5 rating.\n* **El Paso Taqueria [2]** in East Harlem South is a more affordable, authentic taqueria with a 4.1/5 rating.\n\nDepending on where you are, you could start with dinner at Playa Bettys [4] and then head over to Maz Mezcal [1] for more drinks.\n\n---\n**Sources:**\n[1] Maz Mezcal \u2014 Restaurant, Bar in Yorkville West \u2014 316 East 86th St, New York, NY 10028, USA\n[4] Playa Bettys \u2014 Restaurant in Upper West Side South \u2014 320 Amsterdam Ave, New York, NY 10023, USA",
+      "retrieved_ids": [
+        942,
+        1095,
+        1041,
+        956,
+        1382
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0625,
+        "ndcg": 0.8688,
+        "mrr": 1.0,
+        "precision": 0.8,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.7375,
+        "answer_relevancy": 0.8325,
+        "context_precision": 0.965
+      }
+    },
+    {
+      "id": "Q055",
+      "category": "filtered",
+      "query": "cheap eats and affordable food in East Village",
+      "answer": "If you're looking for affordable eats in the East Village, you have several great options:\n\n* **East Village Pizza [3]** is a highly-rated local joint known for creative pies and late-night slices.\n* **7th Street Burger East Village [4]** is a casual spot for smash burgers and fries.\n* **Superiority Burger [1]** is a creative vegetarian eatery known for its inventive burgers and sides.\n* **San Marzano [2]** and **Pastasole [5]** both offer affordable Italian food and fresh pasta.\n\nSince these are all in the East Village, you could easily grab a quick burger or slice and spend the rest of your night exploring the neighborhood.",
+      "retrieved_ids": [
+        265,
+        303,
+        307,
+        309,
+        299
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.1064,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.87,
+        "answer_relevancy": 0.9825,
+        "context_precision": 0.9975
+      }
+    },
+    {
+      "id": "Q056",
+      "category": "filtered",
+      "query": "upscale restaurants in SoHo",
+      "answer": "If you're looking for upscale dining in SoHo, here are a few great options:\n\n* **La Mercerie [2]** is an expensive French restaurant and wine bar that also handles fine dining and brunch.\n* **Ladure [3]** is an expensive spot known as a bakery, confectionery, and restaurant with a garden.\n* **Sadelles New York [4]** is an expensive breakfast restaurant.\n\nFor a complete evening, you could start with dinner at La Mercerie [2] and then head to JIMMY [5] for drinks and dancing.\n\n---\n**Sources:**\n[2] La Mercerie \u2014 Restaurant, Bar in SoHo \u2014 53 Howard St, New York, NY 10013, USA\n[5] JIMMY \u2014 Night Club, Bar in SoHo \u2014 15 Thompson St, New York, NY 10013, USA",
+      "retrieved_ids": [
+        2000,
+        1998,
+        2042,
+        2038,
+        2028
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.8,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8525,
+        "answer_relevancy": 0.8275,
+        "context_precision": 0.8375
+      }
+    },
+    {
+      "id": "Q057",
+      "category": "filtered",
+      "query": "moderate priced restaurants in Midtown",
+      "answer": "Depending on which part of Midtown you're in, here are a few moderate-priced options:\n\n* **The Naked Pig [4]** in Midtown East is a cozy gastropub serving creative American dishes.\n* **Take 31 [3]** in Midtown South is an intimate Korean tapas bar with cocktails.\n* **Serafina Broadway 55th Midtown [1]** in Midtown North is a vibrant Italian spot known for pizza and pasta.\n* **Central Park Cafe [5]** in Midtown North offers a relaxed vibe with light meals.\n* **Five Guys [2]** in Midtown Center is a popular fast-casual choice for burgers and fries.",
+      "retrieved_ids": [
+        714,
+        727,
+        477,
+        681,
+        793
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.1163,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.95,
+        "answer_relevancy": 0.9875,
+        "context_precision": 0.9925
+      }
+    },
+    {
+      "id": "Q058",
+      "category": "filtered",
+      "query": "nightlife and clubs in Meatpacking",
+      "answer": "If you're looking for nightlife and clubs in Meatpacking/West Village West, I recommend these spots:\n\n* **Le Bain [1]**: A trendy rooftop nightclub and bar with skyline views and dance parties.\n* **Puttery [2]**: A modern mini-golf venue that combines food, drinks, and a nightlife vibe.\n\nFor a different kind of evening, you could also check out the **High Line Comedy Club [3]** for stand-up showcases.",
+      "retrieved_ids": [
+        2095,
+        2143,
+        2255,
+        2099,
+        2102
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.3333,
+        "ndcg": 0.8304,
+        "mrr": 1.0,
+        "precision": 0.8,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.97,
+        "answer_relevancy": 0.7875,
+        "context_precision": 0.78
+      }
+    },
+    {
+      "id": "Q059",
+      "category": "filtered",
+      "query": "restaurants and bars in Upper West Side",
+      "answer": "Depending on what you're looking for in the Upper West Side, here are a few great options:\n\n**Upper West Side South**\n* **es BAR [1, 2]**: A cozy cocktail bar with craft drinks and an intimate atmosphere.\n* **Serafina Upper West 77th UWS [3]**: A colorful Italian spot offering pasta, pizza, and cocktails.\n\n**Upper West Side North**\n* **Manhattan Diner [4]**: A classic diner serving American comfort food and breakfast.\n* **Dive Bar [5]**: A laid-back spot with craft beer, cocktails, and pub fare.",
+      "retrieved_ids": [
+        1034,
+        1582,
+        1012,
+        1126,
+        1122
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0233,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9675,
+        "answer_relevancy": 0.945,
+        "context_precision": 0.9775
+      }
+    },
+    {
+      "id": "Q060",
+      "category": "filtered",
+      "query": "affordable cocktail bars with good vibes",
+      "answer": "Here are a few affordable cocktail bars with great vibes:\n\n* **Clandestino [1]** (Lower East Side) is an intimate neighborhood bar known for its cocktails and good vibes.\n* **Bungalow [3]** (East Village) is a stylish spot with a tropical vibe and creative drinks.\n* **Bar Goyana [5]** (East Harlem South) offers a lively, Brazilian-inspired atmosphere with cocktails and small plates.\n\nDepending on where you are starting, any of these would be a great choice for a low-cost night out.",
+      "retrieved_ids": [
+        162,
+        2129,
+        257,
+        291,
+        1156
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0811,
+        "ndcg": 0.6164,
+        "mrr": 1.0,
+        "precision": 0.6,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8375,
+        "answer_relevancy": 0.925,
+        "context_precision": 0.9475
+      }
+    },
+    {
+      "id": "Q061",
+      "category": "filtered",
+      "query": "luxury venues for a special celebration",
+      "answer": "For a special celebration, I recommend these luxury spots:\n\n* **Peak with Priceless Restaurant Bar [3]** in West Chelsea/Hudson Yards is a sky-high fine dining restaurant offering panoramic views and upscale cuisine.\n* **The Bowery Hotel [1]** in the East Village is an upscale hotel with a vintage feel and a popular lounge/bar.\n* **Dear Irving Gramercy [2]** in Gramercy is a stylish cocktail bar featuring vintage-themed rooms and craft drinks.\n\nDepending on the vibe you want, you could start with cocktails at Dear Irving Gramercy [2] and head to Peak [3] for a dinner with a view.\n\n---\n**Sources:**\n[2] Dear Irving Gramercy \u2014 Restaurant, Bar in Gramercy \u2014 55 Irving Pl, New York, NY 10003, USA\n[3] Peak with Priceless Restaurant  Bar \u2014 Restaurant, Bar in West Chelsea/Hudson Yards \u2014 30 Hudson Yards 101st floor, New York, NY 10001, USA",
+      "retrieved_ids": [
+        258,
+        370,
+        2183,
+        467,
+        2161
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0233,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.925,
+        "answer_relevancy": 0.8875,
+        "context_precision": 0.9725
+      }
+    },
+    {
+      "id": "Q062",
+      "category": "filtered",
+      "query": "art galleries in Chelsea",
+      "answer": "If you're looking for art galleries in Chelsea, here are a few great options:\n\nIn East Chelsea, you can visit the Meredith Rosen Gallery [5], a contemporary gallery featuring painting and sculpture, or the Chisholm Larsson Gallery [1], which is a stylish space showcasing contemporary lens-based photographic art. If you're in West Chelsea/Hudson Yards, I recommend the Kasmin Gallery [2] for cutting-edge painting, sculpture, and photography, or the Matthew Marks Gallery [3], a major contemporary gallery showing work from leading artists.\n\n---\n**Sources:**\n[1] Chisholm Larsson Gallery \u2014 Culture in East Chelsea \u2014 145 8th Ave, New York, NY 10011, USA\n[2] Kasmin Gallery \u2014 Culture in West Chelsea/Hudson Yards \u2014 509 W 27th St, New York, NY 10001, USA\n[3] Matthew Marks Gallery \u2014 Culture in West Chelsea/Hudson Yards \u2014 522 W 22nd St, New York, NY 10011, USA\n[5] Meredith Rosen Gallery \u2014 Culture in East Chelsea \u2014 327 W 36th St., New York, NY 10018, USA",
+      "retrieved_ids": [
+        1798,
+        1852,
+        1832,
+        1830,
+        1868
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.1136,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.93,
+        "answer_relevancy": 0.9475,
+        "context_precision": 0.9725
+      }
+    },
+    {
+      "id": "Q063",
+      "category": "filtered",
+      "query": "cheap eats and food in Chinatown",
+      "answer": "If you're looking for cheap eats in Chinatown, here are a few great options:\n\n*   **Xian Famous Foods [1]**: A highly-rated Chinese restaurant (4.5/5).\n*   **Mei Lai Wah [2]**: A cheap Chinese restaurant and bakery (4.4/5).\n*   **The Original Buddha Bodai Kosher Vegetarian Restaurant [4]**: A great budget-friendly choice for vegan and vegetarian Chinese food (4.3/5).\n\nYou could easily grab a quick bite at any of these spots since they are all located right in Chinatown.",
+      "retrieved_ids": [
+        1973,
+        1959,
+        1970,
+        1976,
+        1972
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.4167,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8725,
+        "answer_relevancy": 0.855,
+        "context_precision": 0.995
+      }
+    },
+    {
+      "id": "Q064",
+      "category": "filtered",
+      "query": "bars and pubs in Greenwich Village",
+      "answer": "If you're looking for a spot in Greenwich Village, here are a few recommendations:\n\nIn Greenwich Village North, you could try Jeans [1], a hip cocktail bar with a minimalist, stylish atmosphere, or Mace [3], which is a bar and restaurant. If you're in Greenwich Village South, La Lanterna di Vittorio [2] is a highly-rated bar and Italian restaurant, and The Red Lion NYC [4] is a moderate-priced bar and brunch spot. For something more upscale in Greenwich Village South, Minetta Tavern [5] is an expensive French and American restaurant with a bar.\n\n---\n**Sources:**\n[1] Jeans \u2014 Night Club, Bar in Greenwich Village North \u2014 415 Lafayette St, New York, NY 10003, USA\n[2] La Lanterna di Vittorio \u2014 Night Club, Bar in Greenwich Village South \u2014 129 MacDougal St, New York, NY 10012, USA\n[3] Mace \u2014 Restaurant, Bar in Greenwich Village North \u2014 35 W 8th St, New York, NY 10011, USA\n[4] The Red Lion NYC \u2014 Restaurant, Bar in Greenwich Village South \u2014 151 Bleecker St, New York, NY 10012, USA\n[5] Minetta Tavern \u2014 Restaurant, Bar in Greenwich Village South \u2014 113 MacDougal St, New York, NY 10012, USA",
+      "retrieved_ids": [
+        329,
+        2084,
+        2086,
+        2083,
+        2075
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.5,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.85,
+        "answer_relevancy": 0.9725,
+        "context_precision": 0.9925
+      }
+    },
+    {
+      "id": "Q065",
+      "category": "filtered",
+      "query": "Japanese restaurants in East Village",
+      "answer": "If you're looking for Japanese food in the East Village, here are a few great options:\n\n* **Momofuku Noodle Bar [5]**: A trendy spot known for inventive Asian dishes and ramen.\n* **TabeTomo [2]**: A casual shop specializing in rich dipping ramen (tsukemen).\n* **Raku [3]**: A minimalist restaurant serving handmade udon noodles.\n* **IPPUDO NY [1]**: A popular shop famous for its rich pork broth ramen.\n* **HiCollar [4]**: A tiny cafe offering kissaten-style coffee and lunch.",
+      "retrieved_ids": [
+        326,
+        312,
+        262,
+        328,
+        308
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.625,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9475,
+        "answer_relevancy": 0.975,
+        "context_precision": 0.98
+      }
+    },
+    {
+      "id": "Q066",
+      "category": "filtered",
+      "query": "wine bars in Lower East Side",
+      "answer": "If you're looking for wine bars in the Lower East Side, I recommend these spots:\n\n* **The Ten Bells [1]**: A moderate-priced wine bar featuring natural wines and small plates.\n* **Le Dive [2]**: A trendy, very affordable spot serving natural wines and light bites.\n* **Bacaro [3]**: A moderate-priced Italian restaurant inspired by Venetian wine bars.",
+      "retrieved_ids": [
+        207,
+        157,
+        173,
+        162,
+        199
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.6,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.975,
+        "answer_relevancy": 0.87,
+        "context_precision": 0.74
+      }
+    },
+    {
+      "id": "Q067",
+      "category": "conversational",
+      "query": "bars and restaurants in a different Manhattan neighborhood",
+      "answer": "Since you didn't specify a neighborhood, here are a few options across different areas:\n\n*   **Bobs Your Uncle [1]** (Manhattan Valley): A neighborhood pub serving drinks and casual American fare.\n*   **The Raven Pub NYC [2]** (Lenox Hill West): A friendly neighborhood pub with beer and pub grub.\n*   **1803 NYC [4]** (TriBeCa/Civic Center): A moderate-priced spot that serves as a seafood and American restaurant, brunch restaurant, and bar.",
+      "retrieved_ids": [
+        1179,
+        843,
+        1126,
+        1954,
+        1172
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.95,
+        "answer_relevancy": 0.8425,
+        "context_precision": 0.885
+      }
+    },
+    {
+      "id": "Q068",
+      "category": "conversational",
+      "query": "affordable budget friendly bars and restaurants",
+      "answer": "If you're looking for budget-friendly spots, here are a few great options:\n\n* **The Raven Pub NYC [5]** (Lenox Hill West) is a friendly neighborhood pub with beer and pub grub, rated 4.7/5 and listed as very cheap.\n* **El Bar [3]** (West Chelsea/Hudson Yards) is a very cheap casual dive bar with Latin vibes and great music.\n* **The Toolbox Bar [1]** (Yorkville West) is another very cheap option, offering an LGBTQ+ friendly dive bar atmosphere with karaoke.\n\nDepending on where you are in the city, any of these would be a great low-cost choice for a night out.",
+      "retrieved_ids": [
+        1066,
+        2100,
+        2129,
+        1234,
+        843
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0074,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.93,
+        "answer_relevancy": 0.885,
+        "context_precision": 0.95
+      }
+    },
+    {
+      "id": "Q069",
+      "category": "conversational",
+      "query": "Italian restaurants and authentic Italian food",
+      "answer": "If you're looking for authentic Italian food, I recommend these spots:\n\n* **Don Antonio [2]** in Clinton East is a highly-rated Neapolitan pizza restaurant featuring authentic wood-fired ovens.\n* **Sicily Osteria [3]**, also in Clinton East, specializes in authentic dishes from the island of Sicily.\n* **La Vera [1]** in Upper West Side North serves authentic pastas and hearty entrees.\n\nIf you're looking for something more casual, **Pastasole [5]** in the East Village offers fresh pasta and classic dishes.",
+      "retrieved_ids": [
+        1161,
+        2228,
+        2225,
+        381,
+        299
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0273,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.945,
+        "answer_relevancy": 0.9375,
+        "context_precision": 0.9425
+      }
+    },
+    {
+      "id": "Q070",
+      "category": "conversational",
+      "query": "restaurants and bars with outdoor seating and patio",
+      "answer": "Here are a few great spots with outdoor seating:\n\n*   **Royale [5]** in Alphabet City is a casual neighborhood burger joint with a backyard patio and beers.\n*   **The Boathouse Outdoor Bar [1]** in Central Park offers a scenic outdoor experience by the lake with cocktails and light bites.\n*   **The Wilson [4]** in Penn Station/Madison Sq West is a seafood-centric spot with creative American dishes and outdoor dining.\n\nDepending on what you're craving, you could start with a meal at The Wilson [4] and then head over to Royale [5] for a more casual patio vibe.\n\n---\n**Sources:**\n[4] The Wilson \u2014 Restaurant, Bar in Penn Station/Madison Sq West \u2014 132 W 27th St, New York, NY 10001, USA\n[5] Royale \u2014 Restaurant, Bar in Alphabet City \u2014 157 Loisaida Ave, New York, NY 10009, USA",
+      "retrieved_ids": [
+        903,
+        2200,
+        1206,
+        2159,
+        289
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0725,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.895,
+        "answer_relevancy": 0.8875,
+        "context_precision": 0.9825
+      }
+    },
+    {
+      "id": "Q071",
+      "category": "conversational",
+      "query": "late night bars and venues open past midnight",
+      "answer": "If you're looking for late-night spots, here are a few great options:\n\n*   **Anytime Karaoke [1]** in Midtown South is a very cheap night club and bar with private rooms and a casual vibe.\n*   **Sid Golds Request Room [2]** in Penn Station/Madison Sq West is a moderate-priced piano lounge known for its sing-alongs, comedy, and late-night charm.\n*   **Midnight Express Diner [3]** in Yorkville West is a moderate-priced diner serving American comfort food late into the night.\n\nA great plan would be to start with some singing at Anytime Karaoke [1] and then head to a late-night diner for food.\n\n---\n**Sources:**\n[1] Anytime Karaoke \u2014 Night Club, Bar in Midtown South \u2014 23 W 32nd St f4, New York, NY 10001, USA\n\n_Our venue data doesn't include opening hours, so check with the venue before you go._",
+      "retrieved_ids": [
+        1528,
+        2258,
+        1002,
+        391,
+        2243
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.3,
+        "ndcg": 0.7227,
+        "mrr": 1.0,
+        "precision": 0.6,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.73,
+        "answer_relevancy": 0.715,
+        "context_precision": 0.7775
+      }
+    },
+    {
+      "id": "Q072",
+      "category": "conversational",
+      "query": "live music bars and concert venues with performances",
+      "answer": "If you're looking for live music and performances, here are a few great options:\n\n* **Birdland Jazz Club [4]** in Clinton East is a historic jazz club known for live performances and cocktails.\n* **DROM [1]** in the East Village is a versatile venue hosting global music, dance parties, and performances.\n* **The Cutting Room [2]** in Midtown South is a live music venue that hosts concerts, events, and parties.\n\nDepending on your mood, you could start with a jazz set at Birdland [4] and then head to DROM [1] for some global dance music.\n\n---\n**Sources:**\n[1] DROM \u2014 Night Club, Bar in East Village \u2014 85 Avenue A, New York, NY 10009, USA\n[4] Birdland Jazz Club \u2014 Night Club, Bar in Clinton East \u2014 315 W 44th St, New York, NY 10036, USA",
+      "retrieved_ids": [
+        275,
+        1521,
+        609,
+        606,
+        879
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0714,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9525,
+        "answer_relevancy": 0.8175,
+        "context_precision": 0.9875
+      }
+    },
+    {
+      "id": "Q073",
+      "category": "conversational",
+      "query": "rooftop bars with skyline views and outdoor terraces",
+      "answer": "I don't have suggestions for outdoor, but here are suggestions for the other things:\n\nIf you're looking for skyline views, I recommend these rooftop spots:\n\n* **Refinery Rooftop [3]** in Midtown South is a trendy bar and night club with cocktails and skyline views.\n* **The Delancey Rooftop [2]** in Two Bridges/Seward Park is a bar and night club that also offers skyline views.\n* **Panorama Room [5]** in Roosevelt Island is a rooftop lounge featuring cocktails and skyline views.\n\nI cannot confirm which of these have outdoor terraces, but all of them are noted for their views.",
+      "retrieved_ids": [
+        976,
+        203,
+        502,
+        2141,
+        601
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.1282,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.805,
+        "answer_relevancy": 0.555,
+        "context_precision": 0.885
+      }
+    },
+    {
+      "id": "Q074",
+      "category": "conversational",
+      "query": "elegant upscale venues with great atmosphere and ambiance",
+      "answer": "If you're looking for an elegant, upscale atmosphere, here are a few great options:\n\n*   **Mdz Mediterrania New York [1]** in Meatpacking/West Village West offers upscale Mediterranean dining with a modern ambiance.\n*   **Casa Tua New York [3]** in Upper East Side South is an upscale Italian restaurant and lounge with a cozy ambiance.\n*   **Park Lane Hotel New York [5]** in Midtown North is an elegant hotel overlooking Central Park with upscale dining.\n\nDepending on your mood, you could start with dinner at Mdz Mediterrania New York [1] and then head over to the Upper East Side for a cozy evening at Casa Tua New York [3].\n\n---\n**Sources:**\n[1] Mdz Mediterrania New York \u2014 Restaurant in Meatpacking/West Village West \u2014 657 Hudson St, New York, NY 10014, USA\n[3] Casa Tua New York \u2014 Restaurant in Upper East Side South \u2014 20 E 76th St, New York, NY 10021, USA",
+      "retrieved_ids": [
+        2097,
+        609,
+        908,
+        1295,
+        670
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.0325,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9125,
+        "answer_relevancy": 0.8825,
+        "context_precision": 0.8775
+      }
+    },
+    {
+      "id": "Q075",
+      "category": "conversational",
+      "query": "more bars and restaurants similar to the previous recommendation",
+      "answer": "Since I don't have the details of your previous recommendation, I can suggest a few diverse options across Manhattan:\n\nIf you're looking for something vibrant, Pineapple Club [3] in the East Village is a great spot for tropical cocktails and bites. For a more chic, French-inspired atmosphere, Barawine [4] in Central Harlem is a wonderful wine bar and bistro. If you prefer a cozy, intimate vibe with craft drinks, es BAR [1, 5] in the Upper West Side South is a solid choice.\n\n---\n**Sources:**\n[3] Pineapple Club \u2014 Restaurant, Bar in East Village \u2014 509 E 6th St, New York, NY 10009, USA\n[4] Barawine \u2014 Restaurant, Bar in Central Harlem \u2014 200 Malcolm X Blvd, New York, NY 10027, USA",
+      "retrieved_ids": [
+        1034,
+        1122,
+        278,
+        1293,
+        1582
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.955,
+        "answer_relevancy": 0.675,
+        "context_precision": 0.89
+      }
+    },
+    {
+      "id": "Q076",
+      "category": "conversational",
+      "query": "nightclubs and dance clubs for going out dancing",
+      "answer": "If you're looking to go dancing, here are a few great options:\n\n* **Le Bain [1]** in Meatpacking/West Village West is a trendy rooftop nightclub and bar with skyline views and dance parties.\n* **DROM [2]** in the East Village is a venue hosting global music, dance parties, and performances.\n* **Copacabana Nightclub [5]** in Clinton West is an iconic nightclub featuring live entertainment and Latin music.\n\nFor a high-energy night, I'd suggest starting with the global vibes at DROM [2] and then heading over to Le Bain [1] for those rooftop views.\n\n---\n**Sources:**\n[1] Le Bain \u2014 Night Club, Bar in Meatpacking/West Village West \u2014 The Standard, High Line, 848 Washington St, New York, NY 10014, USA\n[2] DROM \u2014 Night Club, Bar in East Village \u2014 85 Avenue A, New York, NY 10009, USA",
+      "retrieved_ids": [
+        2095,
+        275,
+        1554,
+        776,
+        2229
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 0.2941,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8875,
+        "answer_relevancy": 0.865,
+        "context_precision": 0.89
+      }
+    },
+    {
+      "id": "Q077",
+      "category": "adversarial",
+      "query": "what time does The Stand open on Saturdays?",
+      "answer": "I don't have information about the opening hours for The Stand [4, 5].\n\n_Our venue data doesn't include opening hours, so check with the venue before you go._",
+      "retrieved_ids": [
+        409,
+        231,
+        1549,
+        1516,
+        361
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 0.3869,
+        "mrr": 0.2,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.835,
+        "answer_relevancy": 0.4525,
+        "context_precision": 0.3125
+      }
+    },
+    {
+      "id": "Q078",
+      "category": "adversarial",
+      "query": "does Mr Purple have a dress code?",
+      "answer": "I cannot confirm if Mr Purple [1] has a dress code, as that information is not provided in the venue's details. I can tell you it is a stylish rooftop bar in the Lower East Side with city views and cocktails.\n\n---\n**Sources:**\n[1] Mr Purple \u2014 Night Club, Bar in Lower East Side \u2014 180 Orchard St 15th floor, New York, NY 10002, USA",
+      "retrieved_ids": [
+        222,
+        1232,
+        2069,
+        2239,
+        792
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9425,
+        "answer_relevancy": 0.8025,
+        "context_precision": 0.265
+      }
+    },
+    {
+      "id": "Q079",
+      "category": "adversarial",
+      "query": "what is the capacity of the Tenement Museum?",
+      "answer": "I cannot confirm the capacity of the Tenement Museum [1] as that information is not provided in the available details.\n\n---\n**Sources:**\n[1] Tenement Museum \u2014 Culture in Lower East Side \u2014 103 Orchard St, New York, NY 10002, USA",
+      "retrieved_ids": [
+        10,
+        1795,
+        18,
+        22,
+        0
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": false,
+        "citation_detail": "citation 4: missing/zero venue_id"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9725,
+        "answer_relevancy": 0.6575,
+        "context_precision": 0.2325
+      }
+    },
+    {
+      "id": "Q080",
+      "category": "adversarial",
+      "query": "does the Museum of Sex have student discounts?",
+      "answer": "I cannot confirm if the Museum of Sex [1, 2] offers student discounts, as that information is not provided in the venue details.",
+      "retrieved_ids": [
+        49,
+        429,
+        1840,
+        43,
+        50
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9725,
+        "answer_relevancy": 0.845,
+        "context_precision": 0.31
+      }
+    },
+    {
+      "id": "Q081",
+      "category": "adversarial",
+      "query": "what is the cheapest venue in all of Manhattan?",
+      "answer": "Based on the available information, the cheapest options are Hungry Llama [2] and Music Bar at EN Vinyl Record Bar [3], both of which are listed as \"price level very cheap\" and located in Meatpacking/West Village West.\n\n---\n**Sources:**\n[2] Hungry Llama \u2014 Restaurant in Meatpacking/West Village West \u2014 679 Washington St, New York, NY 10014, USA\n[3] Music Bar at EN Vinyl Record Bar \u2014 Restaurant, Bar in Meatpacking/West Village West \u2014 435 Hudson St, New York, NY 10014, USA",
+      "retrieved_ids": [
+        2051,
+        2046,
+        2060,
+        2020,
+        1995
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8275,
+        "answer_relevancy": 0.875,
+        "context_precision": 0.8275
+      }
+    },
+    {
+      "id": "Q082",
+      "category": "adversarial",
+      "query": "compare the food quality at Beauty and Essex vs Hotel Chantelle",
+      "answer": "I can't compare the food quality as the provided information doesn't include reviews or details on the quality of the food. I can tell you that Beauty Essex [1] is a chic restaurant and lounge offering creative American fare, while Hotel Chantelle [2] is a restaurant and nightclub that features rooftop dining. Both are located in the Lower East Side.\n\n---\n**Sources:**\n[1] Beauty  Essex \u2014 Restaurant in Lower East Side \u2014 146 Essex St, New York, NY 10002, USA\n[2] Hotel Chantelle \u2014 Night Club, Bar in Lower East Side \u2014 92 Ludlow St, New York, NY 10002, USA",
+      "retrieved_ids": [
+        230,
+        205,
+        235,
+        194,
+        808
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.4,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9125,
+        "answer_relevancy": 0.54,
+        "context_precision": 0.3475
+      }
+    },
+    {
+      "id": "Q083",
+      "category": "adversarial",
+      "query": "does Nubeluz have a minimum spend requirement?",
+      "answer": "I cannot confirm if Nubeluz [1] has a minimum spend requirement, as that information is not provided in the venue details. I can tell you it is a stylish rooftop bar in Midtown South offering craft cocktails and views.\n\n---\n**Sources:**\n[1] Nubeluz \u2014 Restaurant in Midtown South \u2014 25 W 28th St, New York, NY 10001, USA",
+      "retrieved_ids": [
+        432,
+        274,
+        469,
+        1773,
+        630
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9375,
+        "answer_relevancy": 0.745,
+        "context_precision": 0.25
+      }
+    },
+    {
+      "id": "Q084",
+      "category": "adversarial",
+      "query": "what is the exact capacity of Pianos?",
+      "answer": "I cannot confirm the exact capacity of Pianos [1] as that information is not provided in the venue details.\n\n---\n**Sources:**\n[1] Pianos \u2014 Night Club, Bar in Lower East Side \u2014 158 Ludlow St, New York, NY 10002, USA",
+      "retrieved_ids": [
+        226,
+        817,
+        2258,
+        907,
+        2153
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.975,
+        "answer_relevancy": 0.72,
+        "context_precision": 0.2575
+      }
+    },
+    {
+      "id": "Q085",
+      "category": "adversarial",
+      "query": "which venue has the most Instagram followers?",
+      "answer": "I cannot confirm which venue has the most Instagram followers, as that information is not provided in the venue details.",
+      "retrieved_ids": [
+        1759,
+        228,
+        1579,
+        1512,
+        1555
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.975,
+        "answer_relevancy": 0.67,
+        "context_precision": 0.095
+      }
+    },
+    {
+      "id": "Q086",
+      "category": "adversarial",
+      "query": "does The Delancey Rooftop have a cover charge on Fridays?",
+      "answer": "I cannot confirm if The Delancey Rooftop [1] has a cover charge on Fridays, as that information is not provided in the venue's details.\n\n---\n**Sources:**\n[1] The Delancey Rooftop \u2014 Night Club, Bar in Two Bridges/Seward Park \u2014 168 Delancey St, New York, NY 10002, USA",
+      "retrieved_ids": [
+        203,
+        502,
+        2166,
+        1933,
+        2094
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 0.2,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.9675,
+        "answer_relevancy": 0.745,
+        "context_precision": 0.25
+      }
+    },
+    {
+      "id": "Q087",
+      "category": "abstention",
+      "query": "best restaurants in Los Angeles",
+      "answer": "I can only provide information on venues in Manhattan. I do not have any information regarding restaurants in Los Angeles.",
+      "retrieved_ids": [
+        1234,
+        547,
+        503,
+        166,
+        509
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.64,
+        "answer_relevancy": 0.145,
+        "context_precision": 0.0075
+      }
+    },
+    {
+      "id": "Q088",
+      "category": "abstention",
+      "query": "bars in Brooklyn with live music",
+      "answer": "no matching venues found",
+      "retrieved_ids": [
+        817,
+        2170,
+        315,
+        202,
+        907
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.7725,
+        "answer_relevancy": 0.855,
+        "context_precision": 0.135
+      }
+    },
+    {
+      "id": "Q089",
+      "category": "abstention",
+      "query": "hair salons and barbers in SoHo",
+      "answer": "I couldn't find any hair salons or barbers specifically in SoHo. However, you might be interested in the NYC Barber Shop Museum [1], which is a museum dedicated to the history and craft of barbering, though it is located in Lenox Hill East.\n\n---\n**Sources:**\n[1] NYC Barber Shop Museum \u2014 Culture in Lenox Hill East \u2014 405 E 70th St, New York, NY 10021, USA",
+      "retrieved_ids": [
+        101,
+        1689,
+        1729,
+        2016,
+        1733
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.79,
+        "answer_relevancy": 0.555,
+        "context_precision": 0.2225
+      }
+    },
+    {
+      "id": "Q090",
+      "category": "abstention",
+      "query": "gyms and fitness studios near Central Park",
+      "answer": "I don't have any gym or fitness studio recommendations specifically within the Central Park zone. However, you might consider Chelsea Piers Fitness [1] in West Chelsea/Hudson Yards, which is an expansive gym offering classes, training, and waterfront fitness facilities.\n\n---\n**Sources:**\n[1] Chelsea Piers Fitness \u2014 Restaurant in West Chelsea/Hudson Yards \u2014 60 Chelsea Piers, New York, NY 10011, USA",
+      "retrieved_ids": [
+        2121,
+        977,
+        793,
+        994,
+        904
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.84,
+        "answer_relevancy": 0.515,
+        "context_precision": 0.255
+      }
+    },
+    {
+      "id": "Q091",
+      "category": "abstention",
+      "query": "what events are happening tonight in Manhattan",
+      "answer": "I don't have information about specific events happening tonight, but I can recommend several event venues in Manhattan:\n\n* **Smalls Jazz Club [2]** in West Village is a moderate-priced night club and bar (Rating: 4.6/5).\n* **Blue Note [3]** in Greenwich Village South is an expensive night club, bar, and restaurant (Rating: 4.2/5).\n* **Houston Hall [5]** in West Village is a moderate-priced bar, pub, and night club (Rating: 4.2/5).\n* **The Django [4]** in TriBeCa/Civic Center is an expensive night club, bar, and restaurant (Rating: 4.1/5).\n* **Sounds Of Brazil [1]** in Hudson Sq is an expensive night club and bar (Rating: 3.7/5).\n\n_Our venue data doesn't include event schedules, so check with the venue before you go._",
+      "retrieved_ids": [
+        2020,
+        2074,
+        2069,
+        2006,
+        2021
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.855,
+        "answer_relevancy": 0.4525,
+        "context_precision": 0.6025
+      }
+    },
+    {
+      "id": "Q092",
+      "category": "abstention",
+      "query": "venues with free valet parking and waterfront views",
+      "answer": "I can recommend several venues with waterfront views, but I cannot confirm which ones offer free valet parking as that detail is not mentioned in the provided information.\n\nHere are the best options for views:\n\n*   **Pier 17 [1]** in the Seaport is a waterfront complex featuring restaurants, rooftop concerts, and East River views.\n*   **Pier 57 [2]** in West Chelsea/Hudson Yards is a reimagined waterfront space with dining, art, and river views.\n*   **Mezze on the River [4]** in Battery Park City is a Mediterranean restaurant and bar with scenic waterfront views.\n\n_Our venue data doesn't include parking, so check with the venue before you go._",
+      "retrieved_ids": [
+        1929,
+        2117,
+        1607,
+        1942,
+        1609
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.935,
+        "answer_relevancy": 0.5375,
+        "context_precision": 0.725
+      }
+    },
+    {
+      "id": "Q093",
+      "category": "abstention",
+      "query": "coworking spaces with fast wifi in Midtown",
+      "answer": "I have a few creative spaces in Midtown, though I cannot confirm if they have fast wifi. You might like Blender Space [3] in Midtown South, which is a flexible event and creative space for art and gatherings. Alternatively, if you're looking for a spot to grab a bite while you work, you could try burger joint [5] or Pret A Manger [4], both located in Midtown North.\n\n---\n**Sources:**\n[3] Blender Space \u2014 Culture in Midtown South \u2014 135 Madison Ave Floor 8, New York, NY 10016, USA\n[4] Pret A Manger \u2014 Restaurant in Midtown North \u2014 100 Central Park S, New York, NY 10019, USA\n[5] burger joint \u2014 Restaurant in Midtown North \u2014 119 W 56th St, New York, NY 10019, USA",
+      "retrieved_ids": [
+        248,
+        727,
+        52,
+        797,
+        668
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.78,
+        "answer_relevancy": 0.4625,
+        "context_precision": 0.2725
+      }
+    },
+    {
+      "id": "Q094",
+      "category": "abstention",
+      "query": "best wedding venues in New Jersey",
+      "answer": "no matching venues found",
+      "retrieved_ids": [
+        1521,
+        258,
+        1983,
+        1962,
+        467
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.51,
+        "answer_relevancy": 0.2425,
+        "context_precision": 0.04
+      }
+    },
+    {
+      "id": "Q095",
+      "category": "abstention",
+      "query": "pet-friendly restaurants with dog menus",
+      "answer": "I found one pet-friendly option for you: Barking Dog Restaurant [1] in Upper East Side North, which is a dog-friendly American restaurant with casual eats and brunch. I cannot confirm if they have a specific dog menu, but it is the only venue listed as dog-friendly.\n\n---\n**Sources:**\n[1] Barking Dog Restaurant \u2014 Restaurant, Bar in Upper East Side North \u2014 1678 3rd Ave, New York, NY 10128, USA\n\n_Our venue data doesn't include pet policies, so check with the venue before you go._",
+      "retrieved_ids": [
+        1009,
+        701,
+        660,
+        2152,
+        2090
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.8125,
+        "answer_relevancy": 0.595,
+        "context_precision": 0.2925
+      }
+    },
+    {
+      "id": "Q096",
+      "category": "abstention",
+      "query": "karaoke bars with private rooms for 20 people",
+      "answer": "I can recommend several karaoke bars with private rooms, though I cannot confirm if their rooms can accommodate a group of 20 people specifically:\n\n*   **Karaoke K [1]** (Midtown South): A very cheap, highly-rated lounge with private rooms and friendly staff.\n*   **Karaoke Duet 35 [2]** (Midtown South): A cheap, popular spot with private rooms and an extensive song list.\n*   **Karaoke DUET 48 [4]** (UN/Turtle Bay South): A cheap option offering private rooms and drinks.\n*   **Karaoke DUET 53 [5]** (Times Sq/Theatre District): A moderate-priced lounge with private rooms and a full bar.\n*   **Marble Lane Karaoke [3]** (Chinatown): A very cheap bar with private rooms and full bar service.\n\n_Our venue data doesn't include group sizes, so check with the venue before you go._",
+      "retrieved_ids": [
+        1529,
+        1533,
+        1497,
+        540,
+        1566
+      ],
+      "guardrail_triggered": false,
+      "guardrail_action": null,
+      "mode": "dense",
+      "abstained": false,
+      "retrieval_metrics": {
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "mrr": 1.0,
+        "precision": 1.0,
+        "hit_rate": 1.0,
+        "citation_ok": true,
+        "citation_detail": "all citations valid"
+      },
+      "ragas_scores": {
+        "faithfulness": 0.865,
+        "answer_relevancy": 0.6825,
+        "context_precision": 0.985
+      }
+    }
+  ],
+  "benchmark_path": "/Users/ng/projects/UCD-CS/Summer25/team-2-COMP47360/BackEnd/llm-service/data/benchmark-v2.jsonl"
+}

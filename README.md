@@ -154,11 +154,24 @@ python3 scripts/train_scope_gate.py                    # retrain from scope_exam
 ```
 
 A Jev judge scores generated answers for faithfulness, answer relevancy, and
-context precision. The 2026-09-23 pass in
-`BackEnd/llm-service/reports/ragas-v2.json` scored 96/96 questions with 0 judge
-failures: faithfulness 0.4069, answer relevancy 0.7225, context precision
-0.6852. It predates the changes above, did not record whether the keyword index
-was loaded, and has not been re-run.
+context precision. All rows use the same 96 questions, with 0 judge failures:
+
+| Run | Faithfulness | Answer relevancy | Report |
+|---|---|---|---|
+| September, as first published | 0.407 | 0.723 | `ragas-v2.json` |
+| September answers, judge corrected | 0.719 | 0.647 | `ragas-v2-rescored.json` |
+| December, Llama 3.1 8B | 0.770 | 0.773 | `ragas-v3-llama-3.1-8b.json` |
+| **December, Gemma 4 31B (default)** | **0.904** | **0.824** | `ragas-v3-gemma-4-31b.json` |
+
+**Correction.** The published 0.407 was mostly a measurement error. The judge was
+shown a shortened description of each venue, so true details taken from the rest
+of the entry were scored as invented. It now sees what the chat model saw.
+
+**Limits.** One automated judge, and scores move by about 0.02 between runs. The
+December runs had no crowd data or live Google reviews. The judge comes from the
+same provider as the optional answer check, so the two may share blind spots.
+
+The chat model is set by `HF_CHAT_MODEL`.
 
 ```bash
 cd BackEnd/llm-service
@@ -252,7 +265,7 @@ Run the production-style smoke check when Docker is available:
 bash scripts/compose-smoke.sh --teardown
 ```
 
-The LLM pytest suite passes (635 passed, 32 skipped, 2026-12-19). The busyness
+The LLM pytest suite passes (645 passed, 32 skipped, 2026-12-19). The busyness
 suite last ran on 2026-09-23 (20 passed, 1 skipped).
 
 ## Operational qualifications

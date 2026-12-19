@@ -49,7 +49,9 @@ def parse_allowed_origins():
     return [origin.strip() for origin in configured.split(",") if origin.strip()]
 
 
-DEFAULT_HF_CHAT_MODEL = "meta-llama/Llama-3.1-8B-Instruct"
+# Chosen over Llama-3.1-8B-Instruct on 2026-12-19: on the same 96 questions it
+# invented far fewer details at a similar speed. See reports/ragas-v3-*.json.
+DEFAULT_HF_CHAT_MODEL = "google/gemma-4-31B-it"
 HF_CHAT_MODEL = os.getenv("HF_CHAT_MODEL", DEFAULT_HF_CHAT_MODEL)
 CHAT_API_URL = "https://router.huggingface.co/v1/chat/completions"
 
