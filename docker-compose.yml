@@ -18,7 +18,7 @@ services:
       BUSYNESS_SERVICE_URL: http://busyness-service:5000
       LLM_SERVICE_URL: http://llm-service:5000
       APP_JWT_SECRET: ${APP_JWT_SECRET}
-      GOOGLE_API_KEY: ${VITE_GOOGLE_API_KEY}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-${VITE_GOOGLE_API_KEY}}
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE:-urban_gala}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-urbanuser}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
@@ -160,7 +160,7 @@ services:
       - JEV_RERANK_MAX_CANDIDATES=${JEV_RERANK_MAX_CANDIDATES:-50}
       - JEV_SEARCH_COMPOSE_ENABLED=${JEV_SEARCH_COMPOSE_ENABLED:-false}
       - APP_JWT_SECRET=${APP_JWT_SECRET}
-      - GOOGLE_API_KEY=${VITE_GOOGLE_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-${VITE_GOOGLE_API_KEY}}
       - FLASK_CORS_ALLOWED_ORIGINS=${FLASK_CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000}
       - CORPUS_VERSION=v1
       - DATA_PATH=/app/corpus/v1/venues.csv
