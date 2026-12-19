@@ -393,8 +393,11 @@ def compose_search_query(query, analysis):
     return " ".join(part for part in parts if part)
 
 
-def resolve_answer_verification(answer, retrieval_context, citations):
+def resolve_answer_verification(answer, retrieval_context, citations, busyness_context=None):
     """Check a generated answer for faithfulness via Jev.
+
+    *busyness_context* is the crowd data the model was shown. Without it, true
+    statements about crowds would be reported as unconfirmed.
 
     Returns an ``AnswerVerification`` when the guardrail runs, or ``None``
     when it is disabled, unavailable, or there is nothing to verify (no
@@ -408,6 +411,8 @@ def resolve_answer_verification(answer, retrieval_context, citations):
         from jev_service import verify_answer
 
         venue_names = [c.get("name") for c in citations if c.get("name")]
+        if busyness_context and busyness_context != NO_BUSYNESS_MESSAGE:
+            retrieval_context = f"{retrieval_context}\n\n{busyness_context}"
         return verify_answer(
             answer,
             retrieval_context,
@@ -456,8 +461,37 @@ def _query_mentions_known_venue(query):
     return any(name in text for name in _load_known_venue_names())
 
 
-def _local_scope_decision(query):
-    """Scope decision from the local gate, or ``None`` when it is unavailable."""
+# Wording that points back at venues already listed, such as "which of those".
+# Kept narrow on purpose: adding "it", "that" or "one" on their own let through
+# 16 of 20 unrelated questions in testing, against 8 for this list.
+_REFERS_TO_LISTED_VENUES = re.compile(
+    r"\b(?:"
+    r"(?:which|any|either|both|all|one|two|none|each|some|between|about|the rest)"
+    r" (?:of )?(?:those|these|them)"
+    r"|(?:which|that|the (?:first|second|third|last)) one"
+    r"|(?:are|do|does|is|did|would|can|will) (?:they|those|these|either|any)"
+    r")\b",
+    re.IGNORECASE,
+)
+_MAX_FOLLOW_UP_WORDS = 12
+
+
+def _is_venue_follow_up(query, previous_questions):
+    """True for a short question about the venues in the previous answer."""
+    return bool(
+        previous_questions
+        and len(str(query).split()) <= _MAX_FOLLOW_UP_WORDS
+        and _REFERS_TO_LISTED_VENUES.search(str(query))
+    )
+
+
+def _local_scope_decision(query, previous_questions=None):
+    """Scope decision from the local gate, or ``None`` when it is unavailable.
+
+    The gate reads one question at a time, so "which of those is the cheapest?"
+    looks off-topic to it. Such follow-ups are allowed. Harmful questions and
+    places outside Manhattan are still declined.
+    """
     from config import LOCAL_SCOPE_GATE_ENABLED
 
     if not LOCAL_SCOPE_GATE_ENABLED:
@@ -474,6 +508,12 @@ def _local_scope_decision(query):
     if local is None:
         return None
     action = local.action
+    if (
+        action == scope_gate.OFF_TOPIC
+        and local.reason == "classifier"
+        and _is_venue_follow_up(query, previous_questions)
+    ):
+        action = scope_gate.ALLOW
 
     from jev_service import ScopeDecision
 
@@ -505,7 +545,7 @@ def resolve_scope_decision(query, previous_questions=None):
         # CHAT_SCOPE_GATE_ENABLED and fail open if Jev is down.
         decision = classify_scope(query, previous_questions=previous_questions)
         if decision is None:
-            decision = _local_scope_decision(query)
+            decision = _local_scope_decision(query, previous_questions)
         if decision is not None and decision.action == "decline_off_topic":
             try:
                 if _query_mentions_known_venue(query):
@@ -986,6 +1026,17 @@ _ASKS_ABOUT_CROWDS_RE = re.compile(
 )
 
 
+def _resolve_busyness_context(busyness_context, location_filter):
+    """The given busyness context, or a freshly fetched one when it is ``None``."""
+    if busyness_context is not None:
+        return busyness_context
+    # Highlight the requested neighbourhood when known. Keep the zero-arg call
+    # when there is no filter so callers/tests can patch it.
+    if location_filter:
+        return build_busyness_context(location_filter=location_filter)
+    return build_busyness_context()
+
+
 def _busyness_section(template, busyness_context, query):
     """Busyness part of the system prompt: the data, a "no data" line, or nothing."""
     if busyness_context and busyness_context != NO_BUSYNESS_MESSAGE:
@@ -1048,14 +1099,7 @@ def build_chat_messages(
         )
 
     # ---- Resolve busyness context ------------------------------------------
-    if busyness_context is None:
-        # Highlight the requested neighbourhood when known. Keep the zero-arg
-        # call when there is no filter so callers/tests can patch it.
-        busyness_context = (
-            build_busyness_context(location_filter=location_filter)
-            if location_filter
-            else build_busyness_context()
-        )
+    busyness_context = _resolve_busyness_context(busyness_context, location_filter)
 
     # ---- Load prompt template ------------------------------------------------
     if template is None:
@@ -1440,6 +1484,7 @@ def stream_chat_response(
             return
 
         # Build chat messages with ORIGINAL query in user prompt.
+        busyness_context = _resolve_busyness_context(busyness_context, location_filter)
         messages, _ = build_chat_messages(
             query=query,
             previous_questions=previous_questions,
@@ -1501,7 +1546,7 @@ def stream_chat_response(
         # replacement or caveat can be applied to the final content.
         full_text = correct_generated_answer(full_text, retrieval_context, citations)
         verification = resolve_answer_verification(
-            full_text, retrieval_context, citations,
+            full_text, retrieval_context, citations, busyness_context,
         )
         guardrail_action = verification.action if verification is not None else None
         if guardrail_action == "replace":
@@ -2203,6 +2248,7 @@ def get_ai_response_with_metadata(
             )
 
         # ---- Build chat messages with ORIGINAL query in user prompt -----
+        busyness_context = _resolve_busyness_context(busyness_context, location_filter)
         messages, _ = build_chat_messages(
             query=query,
             previous_questions=previous_questions,
@@ -2267,7 +2313,7 @@ def get_ai_response_with_metadata(
         # ---- Faithfulness guardrail (optional) --------------------------
         response_text = correct_generated_answer(response_text, retrieval_context, citations)
         verification = resolve_answer_verification(
-            response_text, retrieval_context, citations,
+            response_text, retrieval_context, citations, busyness_context,
         )
         guardrail_action = None
         if verification is not None and verification.action != "pass":
