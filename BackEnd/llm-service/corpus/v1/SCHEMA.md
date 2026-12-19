@@ -13,8 +13,8 @@ retrieval keys, and Spring Boot location import alignment.
 | `name` | string | **Embed** |
 | `addr` | string | Metadata — street address |
 | `uri` | string | Metadata — external link |
-| `reviews` | string | Metadata — review text blob |
-| `num_reviews` | int | Metadata — review count |
+| `reviews` | string | Metadata — rating only, as `Rating: 4.7`. Contains no guest reviews |
+| `num_reviews` | int | Metadata — does not match Google counts; not shown to the chat model |
 | `loc_type` | string | **Embed** (labeled `Type:`) |
 | `description` | string | **Embed** |
 | `price` | string | **Embed** + structured filter column |
