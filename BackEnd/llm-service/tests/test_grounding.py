@@ -39,7 +39,7 @@ def test_google_reviews_are_shown_with_one_rating(monkeypatch):
     monkeypatch.setattr(google_places, "enrich_venue_with_google_reviews",
                         lambda loc: "Google rating: 3.4/5 | What people say: [5/5] Superb view")
     ctx, _ = cs.format_retrieval_context([{**DTO, "reviews": "Rating: 4.2"}])
-    assert "Superb view" in ctx and "Rating: 4.2" not in ctx and "real Google reviews" in ctx
+    assert "Superb view" in ctx and "Rating: 4.2" not in ctx and "written by strangers" in ctx
 
 
 def test_filler_blurb_and_tags_are_dropped():

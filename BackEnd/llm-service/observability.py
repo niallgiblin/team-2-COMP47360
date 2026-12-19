@@ -139,6 +139,24 @@ CITATIONS_PER_RESPONSE = Histogram(
     buckets=(0, 1, 2, 3, 5, 8, 10),
 )
 
+# --- Cost drivers. Model cost is what the provider reports per reply. ---
+CHAT_TOKENS_TOTAL = Counter(
+    "chat_tokens_total", "Chat model tokens", labelnames=["direction"],
+)
+CHAT_COST_USD_TOTAL = Counter(
+    "chat_cost_usd_total", "Chat model cost in US dollars, as reported by the provider",
+)
+GOOGLE_PLACES_REQUESTS_TOTAL = Counter(
+    "google_places_requests_total",
+    "Google Places requests sent (cache misses). Only 'details' is charged",
+    labelnames=["kind"],
+)
+JEV_INPUT_TOKENS_TOTAL = Counter("jev_input_tokens_total", "Jev input tokens")
+for _direction in ("input", "output"):
+    CHAT_TOKENS_TOTAL.labels(direction=_direction)
+for _kind in ("findplace", "details"):
+    GOOGLE_PLACES_REQUESTS_TOTAL.labels(kind=_kind)
+
 # --- TypeSafe System One / Jev ---
 JEV_REQUESTS_TOTAL = Counter(
     "jev_requests_total",

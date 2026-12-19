@@ -286,11 +286,13 @@ class JevClient:
                     raise error(f"TypeSafe error {status}: {body[:200]}")
                 else:
                     try:
-                        answers = response.json().get("answers")
+                        body = response.json()
+                        answers = body.get("answers")
                     except (ValueError, AttributeError) as exc:
                         raise JevError(f"TypeSafe response is not a JSON object: {exc}") from exc
                     if not isinstance(answers, dict):
                         raise JevError("TypeSafe response missing 'answers' map")
+                    _record_input_tokens(body)
                     return answers
 
             if attempt < self.max_retries:
@@ -527,6 +529,15 @@ def _parse_analysis(
 # ---------------------------------------------------------------------------
 # Metrics (lazy; never fatal)
 # ---------------------------------------------------------------------------
+
+
+def _record_input_tokens(body: Mapping[str, Any]) -> None:
+    try:
+        from observability import JEV_INPUT_TOKENS_TOTAL
+
+        JEV_INPUT_TOKENS_TOTAL.inc((body.get("usage") or {}).get("input_tokens") or 0)
+    except Exception:
+        pass
 
 
 def _record_metric(status: str, duration_s: float, decision: str = "query_analysis") -> None:

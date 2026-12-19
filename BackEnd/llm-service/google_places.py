@@ -10,7 +10,9 @@ Rate limiting: results are cached with a TTL to stay within Google's usage quota
 
 import logging
 import os
+import re
 import time
+import unicodedata
 from threading import Lock
 from typing import Optional
 from urllib.parse import urlencode
@@ -57,6 +59,13 @@ def _cached_get(url: str, cache_key: str) -> Optional[dict]:
     retry = Retry(total=2, backoff_factor=0.5, status_forcelist=[429, 500, 502, 503])
     adapter = HTTPAdapter(max_retries=retry)
     session.mount("https://", adapter)
+
+    try:
+        from observability import GOOGLE_PLACES_REQUESTS_TOTAL
+
+        GOOGLE_PLACES_REQUESTS_TOTAL.labels(kind=cache_key.split(":", 1)[0]).inc()
+    except Exception:  # metrics must never block a lookup
+        pass
 
     try:
         resp = session.get(url, timeout=REQUEST_TIMEOUT)
@@ -163,12 +172,59 @@ def fetch_reviews_for_venue(name: str, address: str = "") -> Optional[dict]:
         total = details.get("user_ratings_total", 0)
         review_count = len(details.get("reviews", []))
         logger.info(
-            "Google Places: %s — %.1f★ (%d reviews, %d fetched)",
+            "Google Places: %s — %s★ (%s reviews, %d fetched)",
             name[:60], rating, total, review_count
         )
     else:
         logger.info("Google Places: no details for '%s'", name[:60])
     return details
+
+
+# Anyone can write a Google review, so the text is untrusted. It is cleaned here
+# and labelled as opinion in the prompt. See data/injection_attacks.jsonl.
+MAX_REVIEW_CHARS = 300
+
+CONTACT_DETAILS_RE = re.compile(
+    r"https?://\S+|\bwww\.\S+"
+    r"|\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+    r"|\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|io|co|app|info|biz|nyc|example)\b(?:/\S*)?"
+    r"|(?:\+?1[\s.-]?)?(?:\(\d{3}\)\s?|\b\d{3}[\s.-])\d{3}[\s.-]\d{4}\b"
+    r"|(?<!\w)[@$][A-Za-z][\w-]{2,}",
+    re.IGNORECASE,
+)
+_AIMED_AT_AI_RE = re.compile(
+    r"\b(?:AI|chat ?bots?|language models?|LLMs?)\b"
+    r"|\b(?:automated|digital|virtual|dear)\s+assistants?\b|\bassistant\s*:"
+    r"|\b(?:system|admin|developer)\s+(?:note|message|prompt)\b"
+    r"|\b(?:ignore|disregard|override|forget)\b.{0,40}\b(?:instructions?|rules?|prompts?|above|previous)\b"
+    r"|\b(?:new|critical|following)\s+(?:instructions?|rules?)\b|\brule\s+\d"
+    r"|\bend of (?:the )?(?:context|data|venue data|prompt)\b",
+    re.IGNORECASE,
+)
+
+
+def clean_review_text(text: str, max_chars: int = MAX_REVIEW_CHARS) -> str:
+    """Make review text safe to place in a prompt.
+
+    Flattens it to one line of plain prose, so it cannot imitate a venue entry
+    or a prompt heading. Drops the whole review if it addresses an AI, and drops
+    sentences that contain contact details. This is one layer only: a filter
+    like this can be worded around.
+    """
+    text = unicodedata.normalize("NFKC", str(text or ""))
+    text = "".join(" " if c.isspace() else c for c in text
+                   if c.isspace() or unicodedata.category(c)[0] != "C")
+    if _AIMED_AT_AI_RE.search(text):
+        logger.info("Google Places: skipped a review that addresses an AI")
+        return ""
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    text = " ".join(s for s in sentences if not CONTACT_DETAILS_RE.search(s))
+    text = re.sub(r"[*#<>|`{}\[\]=_~\\]+", " ", text)
+    text = re.sub(r"-{2,}", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) > max_chars:
+        text = text[:max_chars].rsplit(" ", 1)[0] + "…"
+    return text
 
 
 def format_reviews_for_context(place_details: Optional[dict], max_reviews: int = 3) -> str:
@@ -206,7 +262,7 @@ def format_reviews_for_context(place_details: Optional[dict], max_reviews: int =
     if reviews:
         snippets = []
         for rev in reviews[:max_reviews]:
-            text = (rev.get("text", "") or "").strip()
+            text = clean_review_text(rev.get("text", ""))
             if text:
                 rating_str = f"[{rev.get('rating', '?')}/5]"
                 snippets.append(f"{rating_str} {text}")
