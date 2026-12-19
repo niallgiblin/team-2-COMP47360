@@ -167,9 +167,18 @@ context precision. All rows use the same 96 questions, with 0 judge failures:
 shown a shortened description of each venue, so true details taken from the rest
 of the entry were scored as invented. It now sees what the chat model saw.
 
-**Limits.** One automated judge, and scores move by about 0.02 between runs. The
-December runs had no crowd data or live Google reviews. The judge comes from the
-same provider as the optional answer check, so the two may share blind spots.
+**Second opinion.** A separate model (gpt-oss-120b) listed unsupported claims in
+the same December answers. On the 60 venue questions it found some in 2 of
+Gemma's answers and 17 of Llama's.
+
+**With live data.** A one-off run used live Google reviews and crowd levels: 30
+venue questions, each with a follow-up. Gemma scored 0.87 on the first questions
+and 0.91 on the follow-ups. The second judge flagged 4 of those 60 answers.
+Details are in `reports/answer-checks-2026-12-19.json`.
+
+**Limits.** Both judges are automated, the samples are small, and scores move by
+a few hundredths between runs. The table's December runs had no crowd data or
+live reviews.
 
 The chat model is set by `HF_CHAT_MODEL`.
 
@@ -265,7 +274,7 @@ Run the production-style smoke check when Docker is available:
 bash scripts/compose-smoke.sh --teardown
 ```
 
-The LLM pytest suite passes (645 passed, 32 skipped, 2026-12-19). The busyness
+The LLM pytest suite passes (662 passed, 32 skipped, 2026-12-19). The busyness
 suite last ran on 2026-09-23 (20 passed, 1 skipped).
 
 ## Operational qualifications

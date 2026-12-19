@@ -1,0 +1,55 @@
+{
+  "note": "One-off check on 2026-12-19. No venue text or Google review text is stored here.",
+  "second_judge": {
+    "model": "openai/gpt-oss-120b",
+    "validation": "Caught 25 of 25 planted false details and flagged 1 of 25 original answers.",
+    "question": "List every claim in the answer that the source does not support.",
+    "saved_reports": {
+      "gemma-4-31b": {
+        "venue_questions": 60,
+        "answers_with_unsupported_claim": 2
+      },
+      "llama-3.1-8b": {
+        "venue_questions": 60,
+        "answers_with_unsupported_claim": 17
+      }
+    }
+  },
+  "live_run": {
+    "setup": "30 venue questions, each with one follow-up, using live Google reviews and crowd levels. Run after the follow-up, retry and source-list fixes.",
+    "models": {
+      "gemma-4-31B-it": {
+        "first_questions": {
+          "n": 30,
+          "faithfulness": 0.867,
+          "answer_relevancy": 0.905,
+          "app_warnings": 0,
+          "second_judge_flagged": 2
+        },
+        "follow_ups": {
+          "n": 30,
+          "faithfulness": 0.905,
+          "answer_relevancy": 0.916,
+          "app_warnings": 0,
+          "second_judge_flagged": 2
+        }
+      },
+      "Llama-3.1-8B-Instruct": {
+        "first_questions": {
+          "n": 30,
+          "faithfulness": 0.772,
+          "answer_relevancy": 0.869,
+          "app_warnings": 10,
+          "second_judge_flagged": 17
+        },
+        "follow_ups": {
+          "n": 30,
+          "faithfulness": 0.817,
+          "answer_relevancy": 0.804,
+          "app_warnings": 3,
+          "second_judge_flagged": 11
+        }
+      }
+    }
+  }
+}
