@@ -313,36 +313,22 @@ def score_with_ragas(
 
 
 def _build_context_strings_from_results(search_results: list[dict]) -> list[str]:
-    """Convert search result DTOs into compact context strings for the judge.
+    """Context for the judge: exactly what the chat model was shown.
 
-    Each context string is formatted as:
-    "VenueName (Zone, Type, Rating: X.X/5) — description snippet"
+    Addresses are added because the app prints them under each answer. Anything
+    missing here is scored as invented, so do not build a shorter version.
     """
-    contexts: list[str] = []
-    for r in search_results[:5]:  # top 5 only
-        name = r.get("name", "Unknown")
-        zone = r.get("zone", "")
-        vtype = r.get("type", "")
-        rating = r.get("rating", 0)
-        desc = r.get("description", "") or r.get("summary", "") or ""
+    from chat_service import format_retrieval_context
 
-        parts = [name]
-        meta_parts = []
-        if zone:
-            meta_parts.append(zone)
-        if vtype:
-            meta_parts.append(vtype)
-        if rating:
-            meta_parts.append(f"{rating:.1f}/5")
-        if meta_parts:
-            parts.append(f"({', '.join(meta_parts)})")
-        if desc:
-            # Truncate to keep context compact
-            truncated = desc[:150] + "…" if len(desc) > 150 else desc
-            parts.append(f"— {truncated}")
-
-        contexts.append(" ".join(parts))
-    return contexts
+    if not search_results:
+        return []
+    context, _ = format_retrieval_context(search_results)
+    addresses = [
+        f"{r.get('name')}: {r['address']}" for r in search_results if r.get("address")
+    ]
+    if addresses:
+        context += "\n\nAddresses:\n" + "\n".join(addresses)
+    return [context]
 
 
 def run_ragas_eval(

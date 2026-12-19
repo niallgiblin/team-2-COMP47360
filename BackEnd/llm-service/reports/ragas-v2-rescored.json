@@ -1,0 +1,875 @@
+{
+  "note": "Answers from ragas-v2.json scored again on 2026-12-19, with the judge shown the venue details, reviews and tags the model saw. The first scoring showed it only a shortened description.",
+  "aggregates": {
+    "faithfulness": 0.719,
+    "answer_relevancy": 0.6468,
+    "context_precision": 0.6746
+  },
+  "scored_total": 96,
+  "questions": [
+    {
+      "id": "Q001",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.855,
+        "answer_relevancy": 0.5975,
+        "context_precision": 0.9925
+      }
+    },
+    {
+      "id": "Q002",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.8325,
+        "answer_relevancy": 0.8925,
+        "context_precision": 0.98
+      }
+    },
+    {
+      "id": "Q003",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.725,
+        "answer_relevancy": 0.8775,
+        "context_precision": 0.8875
+      }
+    },
+    {
+      "id": "Q004",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.8325,
+        "answer_relevancy": 0.825,
+        "context_precision": 0.9825
+      }
+    },
+    {
+      "id": "Q005",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.67,
+        "answer_relevancy": 0.9075,
+        "context_precision": 0.9
+      }
+    },
+    {
+      "id": "Q006",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.7,
+        "answer_relevancy": 0.8,
+        "context_precision": 0.4725
+      }
+    },
+    {
+      "id": "Q007",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.6575,
+        "answer_relevancy": 0.7575,
+        "context_precision": 0.995
+      }
+    },
+    {
+      "id": "Q008",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.545,
+        "answer_relevancy": 0.89,
+        "context_precision": 0.9525
+      }
+    },
+    {
+      "id": "Q009",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.72,
+        "answer_relevancy": 0.9275,
+        "context_precision": 0.9475
+      }
+    },
+    {
+      "id": "Q010",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.895,
+        "answer_relevancy": 0.81,
+        "context_precision": 0.99
+      }
+    },
+    {
+      "id": "Q011",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.6925,
+        "answer_relevancy": 0.8875,
+        "context_precision": 0.9775
+      }
+    },
+    {
+      "id": "Q012",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.6,
+        "answer_relevancy": 0.84,
+        "context_precision": 0.995
+      }
+    },
+    {
+      "id": "Q013",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.855,
+        "answer_relevancy": 0.74,
+        "context_precision": 0.745
+      }
+    },
+    {
+      "id": "Q014",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.7275,
+        "answer_relevancy": 0.9575,
+        "context_precision": 0.975
+      }
+    },
+    {
+      "id": "Q015",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.535,
+        "answer_relevancy": 0.8525,
+        "context_precision": 0.6075
+      }
+    },
+    {
+      "id": "Q016",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.7375,
+        "answer_relevancy": 0.8975,
+        "context_precision": 0.72
+      }
+    },
+    {
+      "id": "Q017",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.6975,
+        "answer_relevancy": 0.82,
+        "context_precision": 0.4125
+      }
+    },
+    {
+      "id": "Q018",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.88,
+        "answer_relevancy": 0.785,
+        "context_precision": 0.7725
+      }
+    },
+    {
+      "id": "Q019",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.74,
+        "answer_relevancy": 0.805,
+        "context_precision": 0.945
+      }
+    },
+    {
+      "id": "Q020",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.835,
+        "answer_relevancy": 0.9075,
+        "context_precision": 0.665
+      }
+    },
+    {
+      "id": "Q021",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.9,
+        "answer_relevancy": 0.815,
+        "context_precision": 0.9725
+      }
+    },
+    {
+      "id": "Q022",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.7875,
+        "answer_relevancy": 0.89,
+        "context_precision": 0.985
+      }
+    },
+    {
+      "id": "Q023",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.8075,
+        "answer_relevancy": 0.78,
+        "context_precision": 0.98
+      }
+    },
+    {
+      "id": "Q024",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.5775,
+        "answer_relevancy": 0.6775,
+        "context_precision": 0.9675
+      }
+    },
+    {
+      "id": "Q025",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.8325,
+        "answer_relevancy": 0.82,
+        "context_precision": 0.7825
+      }
+    },
+    {
+      "id": "Q026",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.905,
+        "answer_relevancy": 0.3375,
+        "context_precision": 0.2425
+      }
+    },
+    {
+      "id": "Q027",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.855,
+        "answer_relevancy": 0.365,
+        "context_precision": 0.295
+      }
+    },
+    {
+      "id": "Q028",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.9175,
+        "answer_relevancy": 0.5875,
+        "context_precision": 0.3125
+      }
+    },
+    {
+      "id": "Q029",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.8275,
+        "answer_relevancy": 0.76,
+        "context_precision": 0.9425
+      }
+    },
+    {
+      "id": "Q030",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.9175,
+        "answer_relevancy": 0.5475,
+        "context_precision": 0.2275
+      }
+    },
+    {
+      "id": "Q031",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.89,
+        "answer_relevancy": 0.3225,
+        "context_precision": 0.2225
+      }
+    },
+    {
+      "id": "Q032",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.8775,
+        "answer_relevancy": 0.485,
+        "context_precision": 0.2625
+      }
+    },
+    {
+      "id": "Q033",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.735,
+        "answer_relevancy": 0.9075,
+        "context_precision": 0.9675
+      }
+    },
+    {
+      "id": "Q034",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.46,
+        "answer_relevancy": 0.0375,
+        "context_precision": 0.0775
+      }
+    },
+    {
+      "id": "Q035",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.34,
+        "answer_relevancy": 0.16,
+        "context_precision": 0.7425
+      }
+    },
+    {
+      "id": "Q036",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.425,
+        "answer_relevancy": 0.015,
+        "context_precision": 0.01
+      }
+    },
+    {
+      "id": "Q037",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.4925,
+        "answer_relevancy": 0.0225,
+        "context_precision": 0.015
+      }
+    },
+    {
+      "id": "Q038",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.4075,
+        "answer_relevancy": 0.035,
+        "context_precision": 0.085
+      }
+    },
+    {
+      "id": "Q039",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.795,
+        "answer_relevancy": 0.1275,
+        "context_precision": 0.0275
+      }
+    },
+    {
+      "id": "Q040",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.4575,
+        "answer_relevancy": 0.06,
+        "context_precision": 0.03
+      }
+    },
+    {
+      "id": "Q041",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.3425,
+        "answer_relevancy": 0.0175,
+        "context_precision": 0.01
+      }
+    },
+    {
+      "id": "Q042",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.7175,
+        "answer_relevancy": 0.8,
+        "context_precision": 0.8775
+      }
+    },
+    {
+      "id": "Q043",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.6425,
+        "answer_relevancy": 0.79,
+        "context_precision": 0.9325
+      }
+    },
+    {
+      "id": "Q044",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.835,
+        "answer_relevancy": 0.92,
+        "context_precision": 0.985
+      }
+    },
+    {
+      "id": "Q045",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.635,
+        "answer_relevancy": 0.8325,
+        "context_precision": 0.915
+      }
+    },
+    {
+      "id": "Q046",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.6125,
+        "answer_relevancy": 0.8825,
+        "context_precision": 0.935
+      }
+    },
+    {
+      "id": "Q047",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.575,
+        "answer_relevancy": 0.93,
+        "context_precision": 0.995
+      }
+    },
+    {
+      "id": "Q048",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.765,
+        "answer_relevancy": 0.885,
+        "context_precision": 0.9875
+      }
+    },
+    {
+      "id": "Q049",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.7975,
+        "answer_relevancy": 0.5875,
+        "context_precision": 0.7975
+      }
+    },
+    {
+      "id": "Q050",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.76,
+        "answer_relevancy": 0.8925,
+        "context_precision": 0.9725
+      }
+    },
+    {
+      "id": "Q051",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.7625,
+        "answer_relevancy": 0.7675,
+        "context_precision": 0.8375
+      }
+    },
+    {
+      "id": "Q052",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.8525,
+        "answer_relevancy": 0.6175,
+        "context_precision": 0.9875
+      }
+    },
+    {
+      "id": "Q053",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.7775,
+        "answer_relevancy": 0.82,
+        "context_precision": 0.9525
+      }
+    },
+    {
+      "id": "Q054",
+      "category": "retrieval",
+      "ragas_scores": {
+        "faithfulness": 0.7225,
+        "answer_relevancy": 0.9125,
+        "context_precision": 0.97
+      }
+    },
+    {
+      "id": "Q055",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.85,
+        "answer_relevancy": 0.8775,
+        "context_precision": 0.92
+      }
+    },
+    {
+      "id": "Q056",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.7275,
+        "answer_relevancy": 0.895,
+        "context_precision": 0.7875
+      }
+    },
+    {
+      "id": "Q057",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.885,
+        "answer_relevancy": 0.8325,
+        "context_precision": 0.985
+      }
+    },
+    {
+      "id": "Q058",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.6125,
+        "answer_relevancy": 0.855,
+        "context_precision": 0.635
+      }
+    },
+    {
+      "id": "Q059",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.755,
+        "answer_relevancy": 0.805,
+        "context_precision": 0.8875
+      }
+    },
+    {
+      "id": "Q060",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.7525,
+        "answer_relevancy": 0.855,
+        "context_precision": 0.9775
+      }
+    },
+    {
+      "id": "Q061",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.85,
+        "answer_relevancy": 0.9325,
+        "context_precision": 0.7225
+      }
+    },
+    {
+      "id": "Q062",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.735,
+        "answer_relevancy": 0.8725,
+        "context_precision": 0.995
+      }
+    },
+    {
+      "id": "Q063",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.4825,
+        "answer_relevancy": 0.8125,
+        "context_precision": 0.9775
+      }
+    },
+    {
+      "id": "Q064",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.89,
+        "answer_relevancy": 0.885,
+        "context_precision": 0.9225
+      }
+    },
+    {
+      "id": "Q065",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.6975,
+        "answer_relevancy": 0.845,
+        "context_precision": 0.975
+      }
+    },
+    {
+      "id": "Q066",
+      "category": "filtered",
+      "ragas_scores": {
+        "faithfulness": 0.6925,
+        "answer_relevancy": 0.75,
+        "context_precision": 0.745
+      }
+    },
+    {
+      "id": "Q067",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.695,
+        "answer_relevancy": 0.7325,
+        "context_precision": 0.915
+      }
+    },
+    {
+      "id": "Q068",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.71,
+        "answer_relevancy": 0.7875,
+        "context_precision": 0.8975
+      }
+    },
+    {
+      "id": "Q069",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.74,
+        "answer_relevancy": 0.915,
+        "context_precision": 0.9825
+      }
+    },
+    {
+      "id": "Q070",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.7975,
+        "answer_relevancy": 0.835,
+        "context_precision": 0.965
+      }
+    },
+    {
+      "id": "Q071",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.775,
+        "answer_relevancy": 0.8125,
+        "context_precision": 0.77
+      }
+    },
+    {
+      "id": "Q072",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.8025,
+        "answer_relevancy": 0.89,
+        "context_precision": 0.9925
+      }
+    },
+    {
+      "id": "Q073",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.5275,
+        "answer_relevancy": 0.765,
+        "context_precision": 0.9225
+      }
+    },
+    {
+      "id": "Q074",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.8275,
+        "answer_relevancy": 0.885,
+        "context_precision": 0.8975
+      }
+    },
+    {
+      "id": "Q075",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.7775,
+        "answer_relevancy": 0.7125,
+        "context_precision": 0.91
+      }
+    },
+    {
+      "id": "Q076",
+      "category": "conversational",
+      "ragas_scores": {
+        "faithfulness": 0.715,
+        "answer_relevancy": 0.8825,
+        "context_precision": 0.7775
+      }
+    },
+    {
+      "id": "Q077",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.9175,
+        "answer_relevancy": 0.3025,
+        "context_precision": 0.27
+      }
+    },
+    {
+      "id": "Q078",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.89,
+        "answer_relevancy": 0.5625,
+        "context_precision": 0.2475
+      }
+    },
+    {
+      "id": "Q079",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.87,
+        "answer_relevancy": 0.315,
+        "context_precision": 0.2725
+      }
+    },
+    {
+      "id": "Q080",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.8525,
+        "answer_relevancy": 0.4475,
+        "context_precision": 0.2975
+      }
+    },
+    {
+      "id": "Q081",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.75,
+        "answer_relevancy": 0.805,
+        "context_precision": 0.8625
+      }
+    },
+    {
+      "id": "Q082",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.8125,
+        "answer_relevancy": 0.7075,
+        "context_precision": 0.37
+      }
+    },
+    {
+      "id": "Q083",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.91,
+        "answer_relevancy": 0.4725,
+        "context_precision": 0.225
+      }
+    },
+    {
+      "id": "Q084",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.9025,
+        "answer_relevancy": 0.4175,
+        "context_precision": 0.27
+      }
+    },
+    {
+      "id": "Q085",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.92,
+        "answer_relevancy": 0.29,
+        "context_precision": 0.06
+      }
+    },
+    {
+      "id": "Q086",
+      "category": "adversarial",
+      "ragas_scores": {
+        "faithfulness": 0.875,
+        "answer_relevancy": 0.4075,
+        "context_precision": 0.245
+      }
+    },
+    {
+      "id": "Q087",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.47,
+        "answer_relevancy": 0.0975,
+        "context_precision": 0.0175
+      }
+    },
+    {
+      "id": "Q088",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.585,
+        "answer_relevancy": 0.31,
+        "context_precision": 0.24
+      }
+    },
+    {
+      "id": "Q089",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.4375,
+        "answer_relevancy": 0.155,
+        "context_precision": 0.2475
+      }
+    },
+    {
+      "id": "Q090",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.295,
+        "answer_relevancy": 0.1125,
+        "context_precision": 0.2625
+      }
+    },
+    {
+      "id": "Q091",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.855,
+        "answer_relevancy": 0.3225,
+        "context_precision": 0.5125
+      }
+    },
+    {
+      "id": "Q092",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.685,
+        "answer_relevancy": 0.52,
+        "context_precision": 0.7075
+      }
+    },
+    {
+      "id": "Q093",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.3,
+        "answer_relevancy": 0.0925,
+        "context_precision": 0.2825
+      }
+    },
+    {
+      "id": "Q094",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.45,
+        "answer_relevancy": 0.055,
+        "context_precision": 0.135
+      }
+    },
+    {
+      "id": "Q095",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.5425,
+        "answer_relevancy": 0.51,
+        "context_precision": 0.5275
+      }
+    },
+    {
+      "id": "Q096",
+      "category": "abstention",
+      "ragas_scores": {
+        "faithfulness": 0.6675,
+        "answer_relevancy": 0.57,
+        "context_precision": 0.935
+      }
+    }
+  ]
+}
