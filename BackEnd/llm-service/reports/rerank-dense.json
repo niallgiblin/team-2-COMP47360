@@ -1,0 +1,25 @@
+{
+  "label": "dense",
+  "strategy": "none",
+  "benchmark": "benchmark-v2.jsonl",
+  "components": {
+    "bm25": false,
+    "bm25_source": null,
+    "cross_encoder": false,
+    "index_source": "npy-built"
+  },
+  "queries": 69,
+  "latency_ms": {
+    "mean": 25.3,
+    "p50": 21.9,
+    "p95": 55.8,
+    "p99": 56.1,
+    "max": 56.5
+  },
+  "quality": {
+    "capped_recall_at_5": 0.7647,
+    "recall_at_5": 0.3289,
+    "ndcg_at_5": 0.7566,
+    "hit_rate": 0.9855
+  }
+}

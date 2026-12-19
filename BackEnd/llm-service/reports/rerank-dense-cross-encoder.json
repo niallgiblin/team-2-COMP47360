@@ -1,0 +1,25 @@
+{
+  "label": "dense-cross-encoder",
+  "strategy": "cross-encoder",
+  "benchmark": "benchmark-v2.jsonl",
+  "components": {
+    "bm25": false,
+    "bm25_source": null,
+    "cross_encoder": true,
+    "index_source": "npy-built"
+  },
+  "queries": 69,
+  "latency_ms": {
+    "mean": 64.7,
+    "p50": 57.6,
+    "p95": 72.0,
+    "p99": 189.0,
+    "max": 393.9
+  },
+  "quality": {
+    "capped_recall_at_5": 0.8952,
+    "recall_at_5": 0.3467,
+    "ndcg_at_5": 0.9024,
+    "hit_rate": 1.0
+  }
+}

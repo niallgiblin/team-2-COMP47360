@@ -58,6 +58,13 @@ class VectorIndex:
         self.dimensions = dimensions
 
 
+def build_bm25_index(df):
+    """Build the keyword index in memory from the same text the embeddings use."""
+    from bm25_index import Bm25Index
+
+    return Bm25Index([compose_document_text(row) for _, row in df.iterrows()])
+
+
 def _normalize_vectors(vectors):
     matrix = np.asarray(vectors, dtype="float32")
     norms = np.linalg.norm(matrix, axis=1, keepdims=True)
@@ -280,6 +287,7 @@ class SearchService:
         allow_torch_fallback=False,
         index_source="npy-built",
         bm25_index=None,
+        bm25_source=None,
         rrf_k=60,
         cross_encoder=None,
         cross_encoder_overfetch=3,
@@ -296,6 +304,7 @@ class SearchService:
         self.uses_faiss_index = True
         self._index_source = index_source
         self._bm25_index = bm25_index
+        self._bm25_source = bm25_source
         self._rrf_k = int(rrf_k)
         self._cross_encoder = cross_encoder
         self._cross_encoder_overfetch = max(1, int(cross_encoder_overfetch))
@@ -435,6 +444,7 @@ class SearchService:
             rrf_k = _cfg_rrf_k
 
         bm25_index = None
+        bm25_source = None
         _hybrid_available = False
 
         if hybrid_search_enabled:
@@ -443,7 +453,7 @@ class SearchService:
                 bm25_index_path,
             )
             try:
-                from retrieval import Bm25LoadError, load_bm25_index
+                from retrieval import load_bm25_index
 
                 bm25_index = load_bm25_index(
                     index_dir=bm25_index_path,
@@ -456,18 +466,23 @@ class SearchService:
                     bm25_index.k1,
                     bm25_index.b,
                 )
-            except Bm25LoadError as exc:
-                logger.warning(
-                    "BM25 index load failed from %s (%s); falling back to dense-only",
-                    bm25_index_path,
-                    exc,
-                )
+                bm25_source = "persisted"
             except Exception as exc:
+                # BM25 needs only the venue text, so build it here rather than
+                # quietly dropping to dense-only search.
                 logger.warning(
-                    "BM25 index load failed from %s (%s); falling back to dense-only",
+                    "No usable BM25 index at %s (%s); building it from the corpus",
                     bm25_index_path,
                     exc,
                 )
+                try:
+                    bm25_index = build_bm25_index(df)
+                    _hybrid_available = True
+                    bm25_source = "corpus-built"
+                except Exception as build_exc:
+                    logger.error(
+                        "BM25 build failed (%s); falling back to dense-only", build_exc
+                    )
         else:
             logger.info("HYBRID_SEARCH_ENABLED=false — BM25 index not loaded")
 
@@ -545,6 +560,7 @@ class SearchService:
             allow_torch_fallback=resolved_torch_fallback,
             index_source=index_source,
             bm25_index=bm25_index,
+            bm25_source=bm25_source,
             rrf_k=rrf_k,
             cross_encoder=_cross_encoder,
             cross_encoder_overfetch=_ce_overfetch,
@@ -700,8 +716,8 @@ class SearchService:
         """Hybrid retrieval: BM25 + FAISS fused via SW-RRF, filtered, then ranked.
 
         Candidates are filtered *before* re-ranking, and the fetch window grows
-        until enough in-filter candidates exist. That avoids the previous failure
-        mode where a small global top-K was re-ranked, the location filter
+        until the re-ranking pool is full of in-filter candidates. That avoids
+        the previous failure mode where a small global top-K was re-ranked, the location filter
         dropped most of it, and a few surviving in-zone venues filled the result
         set before deeper matches (e.g. Maya/Tacombi for a UES Mexican query)
         were ever scored. Both fusion passes normalize each ranker's scores, so
@@ -710,8 +726,8 @@ class SearchService:
         exclude_lower = {str(name).lower().strip() for name in (exclude_names or []) if name}
 
         # Candidate pool size depends on the active re-ranking strategy.
-        overfetch = self._overfetch()
-        fetch_k = min(len(self._df), max(limit * overfetch, limit))
+        pool = min(len(self._df), max(limit * self._overfetch(), limit))
+        fetch_k = pool
 
         eligible: list[tuple[int, float]] = []
         while True:
@@ -750,12 +766,12 @@ class SearchService:
                     continue
                 eligible.append((doc_idx, score))
 
-            if len(eligible) >= limit or fetch_k >= len(self._df):
+            if len(eligible) >= pool or fetch_k >= len(self._df):
                 break
             fetch_k = min(len(self._df), fetch_k * 2)
 
         # 5. Re-rank the eligible candidates and build DTOs.
-        ranked = self._re_rank(query_text, eligible)
+        ranked = self._re_rank(query_text, eligible[:pool])
         return [
             create_location_dto(self._df.iloc[row_idx], score)
             for row_idx, score in ranked[:limit]
@@ -843,11 +859,11 @@ class SearchService:
         if not str(query_text).strip():
             return []
 
-        # When both location AND price filters are active, FAISS top-K often
-        # misses matching venues (they rank lower corpus-wide).  Fall back to
-        # a full cosine scan with inline filtering — at 2,262 venues this is
-        # ~10ms and guarantees filter-aware ranking.
-        if location_filter is not None and price_range is not None:
+        # Hybrid search widens its window until enough venues pass the filters.
+        # Dense-only search does not, so with both filters active it uses a
+        # full cosine scan (~10ms at 2,262 venues).
+        dense_only = mode == "dense" or self._bm25_index is None
+        if dense_only and location_filter is not None and price_range is not None:
             query_vector = self._encode_query(query_text).reshape(-1)
             import numpy as np
             scores = _cosine_scores(query_vector, self._embeddings)

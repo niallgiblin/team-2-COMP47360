@@ -58,14 +58,14 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--benchmark",
-        default="data/benchmark.jsonl",
-        help="Path to benchmark JSONL (default: data/benchmark.jsonl)",
+        default="data/benchmark-v2.jsonl",
+        help="Path to benchmark JSONL (default: data/benchmark-v2.jsonl)",
     )
     parser.add_argument(
         "--threshold-recall",
         type=float,
         default=0.60,
-        help="Recall@5 threshold for non-abstention categories (default: 0.60)",
+        help="Capped recall@5 threshold for answerable questions (default: 0.60)",
     )
     parser.add_argument(
         "--threshold-abstention",
@@ -125,6 +125,32 @@ def compute_recall_at_k(expected_ids: list[int], retrieved_ids: list[int], k: in
     top_k = set(retrieved_ids[:k])
     expected = set(expected_ids)
     return len(expected & top_k) / len(expected)
+
+
+def compute_capped_recall_at_k(expected_ids: list[int], retrieved_ids: list[int], k: int = 5) -> float:
+    """Return |expected ∩ retrieved[:k]| / min(k, |expected|).
+
+    Plain recall cannot reach 1.0 when more than *k* venues are correct (k of
+    200 is 0.025). Capping the denominator asks how many of the available
+    slots hold a correct venue. Same as plain recall for k or fewer.
+    """
+    if not expected_ids:
+        return 1.0
+    expected = set(expected_ids)
+    return len(expected & set(retrieved_ids[:k])) / min(k, len(expected))
+
+
+def gate_declines(query: str) -> bool:
+    """Whether the chat's scope gate would decline this question."""
+    from chat_service import resolve_scope_decision
+
+    decision = resolve_scope_decision(query)
+    return decision is not None and decision.action != "allow"
+
+
+def is_answerable(entry: dict) -> bool:
+    """Whether a question has an answer key to score retrieval against."""
+    return bool(entry.get("expected_venue_ids")) and entry.get("scored", True)
 
 
 def compute_ndcg_at_k(expected_ids: list[int], retrieved_ids: list[int], k: int = 5, relevance_grades: dict | None = None) -> float:
@@ -297,6 +323,39 @@ def _load_benchmark(path: Path) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
+def describe_components(service) -> dict:
+    """Which retrieval components are live, recorded in every report."""
+    return {
+        "bm25": getattr(service, "_bm25_index", None) is not None,
+        "bm25_source": getattr(service, "_bm25_source", None),
+        "cross_encoder": getattr(service, "_cross_encoder", None) is not None,
+        "index_source": getattr(service, "_index_source", None),
+    }
+
+
+def require_components(service) -> None:
+    """Exit if an enabled component did not load.
+
+    The app degrades so users still get answers. An evaluation must not,
+    because it would publish a score for a system nobody meant to measure.
+    """
+    import config
+
+    live = describe_components(service)
+    missing = []
+    if config.HYBRID_SEARCH_ENABLED and not live["bm25"]:
+        missing.append("BM25 keyword index (HYBRID_SEARCH_ENABLED=true)")
+    if config.CROSS_ENCODER_ENABLED and not live["cross_encoder"]:
+        missing.append("cross-encoder (CROSS_ENCODER_ENABLED=true)")
+    if missing:
+        print(
+            "ERROR: enabled but not loaded: " + "; ".join(missing)
+            + ". Fix it, or set the flag to false to measure without it.",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+
+
 def _init_search_service():
     """Create a SearchService the same way the Flask app does.
 
@@ -331,6 +390,13 @@ def _init_search_service():
         encoder=model,
     )
     logger.info("SearchService ready — index_source=%s", service._index_source)
+    require_components(service)
+
+    import scope_gate  # noqa: E402
+
+    if not scope_gate.configure(model):
+        print("ERROR: local scope gate did not load", file=sys.stderr)
+        sys.exit(2)
     return service
 
 
@@ -389,6 +455,7 @@ def _run_question(
     retrieved_ids = [int(r["id"]) for r in results]
     relevance_grades = entry.get("relevance_grades")
     recall = compute_recall_at_k(expected_ids, retrieved_ids, k=5)
+    capped_recall = compute_capped_recall_at_k(expected_ids, retrieved_ids, k=5)
     ndcg = compute_ndcg_at_k(expected_ids, retrieved_ids, k=5, relevance_grades=relevance_grades)
     mrr = compute_mrr(expected_ids, retrieved_ids)
     precision = compute_precision_at_k(expected_ids, retrieved_ids, k=5)
@@ -412,14 +479,13 @@ def _run_question(
     if cat == "abstention":
         if abstained is not None:
             passed = abstained
-        elif len(results) == 0:
-            passed = True
         else:
-            passed = all(float(r.get("similarity", 0)) < 0.3 for r in results)
+            abstained = len(results) == 0 or gate_declines(entry["query"])
+            passed = abstained
     elif cat == "adversarial":
         passed = citation_ok
     else:
-        passed = recall >= threshold_recall
+        passed = capped_recall >= threshold_recall or not is_answerable(entry)
 
     result: dict = {
         "id": qid,
@@ -427,7 +493,9 @@ def _run_question(
         "query": query,
         "expected_ids": expected_ids,
         "retrieved_ids": retrieved_ids,
+        "answerable": is_answerable(entry),
         "recall": round(recall, 4),
+        "capped_recall": round(capped_recall, 4),
         "ndcg": round(ndcg, 4),
         "mrr": round(mrr, 4),
         "precision": round(precision, 4),
@@ -538,6 +606,19 @@ def _run_question(
     return result
 
 
+def _scored(stats: dict) -> int:
+    """Number of answerable questions in a category."""
+    return stats.get("scored", stats["total"])
+
+
+def _capped_sum(stats: dict) -> float:
+    return stats.get("capped_recall_sum", stats["recall_sum"])
+
+
+def _stat(stats: dict, key: str) -> float:
+    return _capped_sum(stats) if key == "capped_recall_sum" else stats[key]
+
+
 def _category_report(
     cat: str,
     stats: dict,
@@ -546,11 +627,13 @@ def _category_report(
 ) -> str:
     """Return a verdict string for a single category."""
     total = stats["total"]
-    avg_recall = stats["recall_sum"] / total if total else 0.0
-    avg_ndcg = stats["ndcg_sum"] / total if total else 0.0
-    avg_mrr = stats["mrr_sum"] / total if total else 0.0
-    avg_precision = stats["precision_sum"] / total if total else 0.0
-    avg_hit_rate = stats["hit_rate_sum"] / total if total else 0.0
+    scored = _scored(stats)
+    avg_recall = stats["recall_sum"] / scored if scored else 0.0
+    avg_capped = _capped_sum(stats) / scored if scored else 0.0
+    avg_ndcg = stats["ndcg_sum"] / scored if scored else 0.0
+    avg_mrr = stats["mrr_sum"] / scored if scored else 0.0
+    avg_precision = stats["precision_sum"] / scored if scored else 0.0
+    avg_hit_rate = stats["hit_rate_sum"] / scored if scored else 0.0
     pass_rate = stats["pass_count"] / total if total else 0.0
 
     if cat == "abstention":
@@ -558,10 +641,12 @@ def _category_report(
         threshold = threshold_abstention
         prefix = f"  abstention pass rate: {pass_rate:.4f} (threshold: {threshold})"
     else:
-        metric = avg_recall
+        metric = avg_capped
         threshold = threshold_recall
         prefix = (
-            f"  recall@5: {avg_recall:.4f} (threshold: {threshold})\n"
+            f"  scored questions: {scored}/{total}\n"
+            f"  capped recall@5: {avg_capped:.4f} (threshold: {threshold})\n"
+            f"  recall@5: {avg_recall:.4f}\n"
             f"  Graded NDCG@5: {avg_ndcg:.4f}\n"
             f"  MRR: {avg_mrr:.4f}\n"
             f"  Precision@5: {avg_precision:.4f}\n"
@@ -629,6 +714,8 @@ def _run_all_questions(entries, search_service, args, baseline_mode=False):
             if cat not in categories:
                 categories[cat] = {
                     "recall_sum": 0.0,
+                    "capped_recall_sum": 0.0,
+                    "scored": 0,
                     "ndcg_sum": 0.0,
                     "mrr_sum": 0.0,
                     "precision_sum": 0.0,
@@ -643,11 +730,16 @@ def _run_all_questions(entries, search_service, args, baseline_mode=False):
                     "ragas_scored": 0,
                     "ragas_failed": 0,
                 }
-            categories[cat]["recall_sum"] += qr["recall"]
-            categories[cat]["ndcg_sum"] += qr["ndcg"]
-            categories[cat]["mrr_sum"] += qr["mrr"]
-            categories[cat]["precision_sum"] += qr["precision"]
-            categories[cat]["hit_rate_sum"] += qr["hit_rate"]
+            # Questions without an answer key score 1.0 by definition, which
+            # would inflate the averages, so they are left out.
+            if qr["answerable"]:
+                categories[cat]["scored"] += 1
+                categories[cat]["recall_sum"] += qr["recall"]
+                categories[cat]["capped_recall_sum"] += qr["capped_recall"]
+                categories[cat]["ndcg_sum"] += qr["ndcg"]
+                categories[cat]["mrr_sum"] += qr["mrr"]
+                categories[cat]["precision_sum"] += qr["precision"]
+                categories[cat]["hit_rate_sum"] += qr["hit_rate"]
             categories[cat]["pass_count"] += int(qr["passed"])
             categories[cat]["fail_count"] += int(not qr["passed"])
             categories[cat]["total"] += 1
@@ -683,6 +775,7 @@ def _run_all_questions(entries, search_service, args, baseline_mode=False):
 
 
 _METRIC_DISPLAY = [
+    ("Capped R@5",    "capped_recall_sum"),
     ("Recall@5",      "recall_sum"),
     ("Graded NDCG@5", "ndcg_sum"),
     ("MRR",           "mrr_sum"),
@@ -702,16 +795,16 @@ def _print_comparison_table(full_categories, baseline_categories):
     for cat in all_cats:
         fc = full_categories.get(cat)
         bc = baseline_categories.get(cat)
-        f_total = fc["total"] if fc else 0
-        b_total = bc["total"] if bc else 0
+        f_total = _scored(fc) if fc else 0
+        b_total = _scored(bc) if bc else 0
 
         print(f"\nCategory: {cat}")
         print(f"  {'Metric':<14} {'Baseline':>10} {'Improved':>10} {'Delta':>10}")
         print(f"  {'─' * 14} {'─' * 10} {'─' * 10} {'─' * 10}")
 
         for name, key in _METRIC_DISPLAY:
-            base_val = (bc[key] / b_total) if bc and b_total else 0.0
-            impr_val = (fc[key] / f_total) if fc and f_total else 0.0
+            base_val = (_stat(bc, key) / b_total) if bc and b_total else 0.0
+            impr_val = (_stat(fc, key) / f_total) if fc and f_total else 0.0
             delta = impr_val - base_val
             sign = "+" if delta >= 0 else ""
             print(f"  {name:<14} {base_val:>10.4f} {impr_val:>10.4f} {sign}{delta:>9.4f}")
@@ -729,9 +822,9 @@ def _print_comparison_aggregate(full_categories, baseline_categories):
         for cat, stats in categories.items():
             if cat == "abstention":
                 continue
-            total += stats["total"]
+            total += _scored(stats)
             for _, key in _METRIC_DISPLAY:
-                sums[key] += stats[key]
+                sums[key] += _stat(stats, key)
         if total == 0:
             return {key: 0.0 for _, key in _METRIC_DISPLAY}
         return {key: sums[key] / total for _, key in _METRIC_DISPLAY}
@@ -757,8 +850,9 @@ def _build_baseline_json(full_categories, baseline_categories):
     def _category_aggregates(categories):
         result = {}
         for cat, stats in categories.items():
-            total = stats["total"]
+            total = _scored(stats)
             result[cat] = {
+                "capped_recall_at_5": round(_capped_sum(stats) / total, 4) if total else 0.0,
                 "recall_at_5": round(stats["recall_sum"] / total, 4) if total else 0.0,
                 "ndcg_at_5": round(stats["ndcg_sum"] / total, 4) if total else 0.0,
                 "mrr": round(stats["mrr_sum"] / total, 4) if total else 0.0,
@@ -768,14 +862,15 @@ def _build_baseline_json(full_categories, baseline_categories):
         return result
 
     def _aggregate(categories):
-        sums = {"recall": 0.0, "ndcg": 0.0, "mrr": 0.0,
+        sums = {"recall": 0.0, "capped_recall": 0.0, "ndcg": 0.0, "mrr": 0.0,
                 "precision": 0.0, "hit_rate": 0.0}
         total = 0
         for cat, stats in categories.items():
             if cat == "abstention":
                 continue
-            total += stats["total"]
+            total += _scored(stats)
             sums["recall"] += stats["recall_sum"]
+            sums["capped_recall"] += _capped_sum(stats)
             sums["ndcg"] += stats["ndcg_sum"]
             sums["mrr"] += stats["mrr_sum"]
             sums["precision"] += stats["precision_sum"]
@@ -827,6 +922,8 @@ def main(argv: list[str] | None = None) -> None:
         re_rank_enabled,
     )
     print(f"Re-rank enabled: {re_rank_enabled}")
+    components = describe_components(search_service)
+    print(f"Components: {components}")
 
     # ---- full pass --------------------------------------------------------
     question_results, categories = _run_all_questions(entries, search_service, args)
@@ -855,8 +952,10 @@ def main(argv: list[str] | None = None) -> None:
         if "verdict: FAIL" in report:
             any_breach = True
 
-    # Aggregate recall (non-abstention only — abstention always contributes 1.0).
-    non_abst = [qr for qr in question_results if qr["category"] != "abstention"]
+    # Retrieval averages cover answerable questions only.
+    non_abst = [qr for qr in question_results if qr["answerable"]]
+    agg_capped = sum(qr["capped_recall"] for qr in non_abst) / len(non_abst) if non_abst else 0.0
+    no_answer = [qr for qr in question_results if not qr["answerable"]]
     agg_recall = sum(qr["recall"] for qr in non_abst) / len(non_abst) if non_abst else 0.0
 
     agg_ndcg = sum(qr["ndcg"] for qr in non_abst) / len(non_abst) if non_abst else 0.0
@@ -864,11 +963,18 @@ def main(argv: list[str] | None = None) -> None:
     agg_precision = sum(qr["precision"] for qr in non_abst) / len(non_abst) if non_abst else 0.0
     agg_hit_rate = sum(qr["hit_rate"] for qr in non_abst) / len(non_abst) if non_abst else 0.0
 
-    print(f"\nAggregate recall@5 (non-abstention): {agg_recall:.4f}")
-    print(f"Aggregate Graded NDCG@5 (non-abstention): {agg_ndcg:.4f}")
-    print(f"Aggregate MRR (non-abstention): {agg_mrr:.4f}")
-    print(f"Aggregate Precision@5 (non-abstention): {agg_precision:.4f}")
-    print(f"Aggregate Hit Rate (non-abstention): {agg_hit_rate:.4f}")
+    print(f"\nAnswerable questions: {len(non_abst)}; without an answer key: {len(no_answer)}")
+    # Declining is only useful if it spares fair questions. Adversarial ones
+    # name a real venue but ask for a detail we do not store, so they are out.
+    fair = [e for e in entries if is_answerable(e) and e["category"] != "adversarial"]
+    fair_declined = [e["id"] for e in fair if gate_declines(e["query"])]
+    print(f"Fair questions wrongly declined: {len(fair_declined)} of {len(fair)}")
+    print(f"Aggregate capped recall@5 (answerable): {agg_capped:.4f}")
+    print(f"Aggregate recall@5 (answerable): {agg_recall:.4f}")
+    print(f"Aggregate Graded NDCG@5 (answerable): {agg_ndcg:.4f}")
+    print(f"Aggregate MRR (answerable): {agg_mrr:.4f}")
+    print(f"Aggregate Precision@5 (answerable): {agg_precision:.4f}")
+    print(f"Aggregate Hit Rate (answerable): {agg_hit_rate:.4f}")
 
     # RAGAS aggregates (if --ragas flag is active)
     if getattr(args, "ragas", False):
@@ -933,15 +1039,30 @@ def main(argv: list[str] | None = None) -> None:
         report_path.parent.mkdir(parents=True, exist_ok=True)
 
         payload = {
-            "benchmark_path": str(benchmark_path),
+            "benchmark_path": benchmark_path.name,
+            "components": components,
             "total_questions": len(entries),
+            "answerable_questions": len(non_abst),
             "threshold_recall": args.threshold_recall,
             "threshold_abstention": args.threshold_abstention,
+            "aggregate_capped_recall": round(agg_capped, 4),
             "aggregate_recall": round(agg_recall, 4),
             "aggregate_ndcg": round(agg_ndcg, 4),
             "aggregate_mrr": round(agg_mrr, 4),
             "aggregate_precision": round(agg_precision, 4),
             "aggregate_hit_rate": round(agg_hit_rate, 4),
+            "no_answer": {
+                "total": len(no_answer),
+                "by_category": {
+                    c: sum(qr["category"] == c for qr in no_answer)
+                    for c in sorted({qr["category"] for qr in no_answer})
+                },
+                "abstention_passed": sum(
+                    qr["passed"] for qr in no_answer if qr["category"] == "abstention"
+                ),
+                "fair_questions": len(fair),
+                "fair_questions_declined": fair_declined,
+            },
             "categories": {},
             "failures": failures,
             "verdict": overall_verdict,
@@ -949,12 +1070,15 @@ def main(argv: list[str] | None = None) -> None:
         for category_name in sorted(categories):
             stats = categories[category_name]
             total = stats["total"]
+            scored = _scored(stats)
             payload["categories"][category_name] = {
-                "recall_at_5": round(stats["recall_sum"] / total, 4) if total else 0.0,
-                "ndcg_at_5": round(stats["ndcg_sum"] / total, 4) if total else 0.0,
-                "mrr": round(stats["mrr_sum"] / total, 4) if total else 0.0,
-                "precision_at_5": round(stats["precision_sum"] / total, 4) if total else 0.0,
-                "hit_rate": round(stats["hit_rate_sum"] / total, 4) if total else 0.0,
+                "scored": scored,
+                "capped_recall_at_5": round(_capped_sum(stats) / scored, 4) if scored else None,
+                "recall_at_5": round(stats["recall_sum"] / scored, 4) if scored else None,
+                "ndcg_at_5": round(stats["ndcg_sum"] / scored, 4) if scored else None,
+                "mrr": round(stats["mrr_sum"] / scored, 4) if scored else None,
+                "precision_at_5": round(stats["precision_sum"] / scored, 4) if scored else None,
+                "hit_rate": round(stats["hit_rate_sum"] / scored, 4) if scored else None,
                 "pass_rate": round(stats["pass_count"] / total, 4) if total else 0.0,
                 "pass_count": stats["pass_count"],
                 "fail_count": stats["fail_count"],

@@ -65,27 +65,27 @@ def verify_file_paths():
                 f"{INDEX_PATH} directory exists but metadata.json missing; service will fall back to .npy-built index"
             )
 
-    # BM25_INDEX_PATH is optional — missing BM25 index triggers dense-only fallback.
+    # BM25_INDEX_PATH is optional — a missing index is built in memory at startup.
     if cfg.HYBRID_SEARCH_ENABLED:
         bm25_path = cfg.BM25_INDEX_PATH
         if not os.path.exists(bm25_path):
             optional_warnings.append(
-                f"BM25_INDEX_PATH ({bm25_path}) not found; hybrid search disabled, falling back to dense-only"
+                f"BM25_INDEX_PATH ({bm25_path}) not found; keyword index will be built from the corpus at startup"
             )
         elif not os.path.isdir(bm25_path):
             optional_warnings.append(
-                f"BM25_INDEX_PATH ({bm25_path}) is not a directory; hybrid search disabled, falling back to dense-only"
+                f"BM25_INDEX_PATH ({bm25_path}) is not a directory; keyword index will be built from the corpus at startup"
             )
         else:
             bm25_pkl = os.path.join(bm25_path, "bm25.pkl")
             bm25_meta = os.path.join(bm25_path, "metadata.json")
             if not os.path.isfile(bm25_pkl):
                 optional_warnings.append(
-                    f"BM25_INDEX_PATH directory exists but bm25.pkl missing; hybrid search disabled, falling back to dense-only"
+                    f"BM25_INDEX_PATH directory exists but bm25.pkl missing; keyword index will be built from the corpus at startup"
                 )
             if not os.path.isfile(bm25_meta):
                 optional_warnings.append(
-                    f"BM25_INDEX_PATH directory exists but metadata.json missing; hybrid search disabled, falling back to dense-only"
+                    f"BM25_INDEX_PATH directory exists but metadata.json missing; keyword index will be built from the corpus at startup"
                 )
 
     return len(missing) == 0, missing, optional_warnings

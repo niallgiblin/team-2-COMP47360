@@ -46,9 +46,12 @@ sys.path.insert(0, str(_PROJECT_ROOT / "scripts"))
 from run_eval import (  # noqa: E402
     _init_search_service,
     _load_benchmark,
+    compute_capped_recall_at_k,
     compute_hit_rate,
     compute_ndcg_at_k,
     compute_recall_at_k,
+    describe_components,
+    is_answerable,
 )
 
 
@@ -60,8 +63,12 @@ def _strategy(service) -> str:
     return "none"
 
 
-def _benchmark(label: str, warmup: int, limit: int | None) -> dict:
-    entries = _load_benchmark(_PROJECT_ROOT / "data" / "benchmark.jsonl")
+def _benchmark(label: str, warmup: int, limit: int | None, benchmark: str) -> dict:
+    path = Path(benchmark)
+    if not path.is_absolute():
+        path = _PROJECT_ROOT / path
+    # No-answer questions score 1.0 by definition, so only answerable ones count.
+    entries = [e for e in _load_benchmark(path) if is_answerable(e)]
     if limit:
         entries = entries[:limit]
     service = _init_search_service()
@@ -75,6 +82,7 @@ def _benchmark(label: str, warmup: int, limit: int | None) -> dict:
             pass
 
     latencies: list[float] = []
+    capped: list[float] = []
     recalls: list[float] = []
     ndcgs: list[float] = []
     hits: list[float] = []
@@ -83,13 +91,17 @@ def _benchmark(label: str, warmup: int, limit: int | None) -> dict:
         query = entry.get("standalone_query") or entry["query"]
         expected = entry.get("expected_venue_ids", [])
         grades = entry.get("relevance_grades")
+        filters = entry.get("filters") or {}
         t0 = time.perf_counter()
-        try:
-            results = service.search(query, limit=5)
-        except Exception:
-            results = []
+        results = service.search(
+            query,
+            limit=5,
+            location_filter=filters.get("location"),
+            price_range=filters.get("price_range"),
+        )
         latencies.append((time.perf_counter() - t0) * 1000)
         retrieved = [int(r["id"]) for r in results]
+        capped.append(compute_capped_recall_at_k(expected, retrieved, k=5))
         recalls.append(compute_recall_at_k(expected, retrieved, k=5))
         ndcgs.append(compute_ndcg_at_k(expected, retrieved, k=5, relevance_grades=grades))
         hits.append(compute_hit_rate(expected, retrieved, k=5))
@@ -103,6 +115,8 @@ def _benchmark(label: str, warmup: int, limit: int | None) -> dict:
     report = {
         "label": label,
         "strategy": _strategy(service),
+        "benchmark": path.name,
+        "components": describe_components(service),
         "queries": len(entries),
         "latency_ms": {
             "mean": round(statistics.mean(latencies), 1),
@@ -112,6 +126,7 @@ def _benchmark(label: str, warmup: int, limit: int | None) -> dict:
             "max": round(max(latencies), 1),
         },
         "quality": {
+            "capped_recall_at_5": round(statistics.mean(capped), 4),
             "recall_at_5": round(statistics.mean(recalls), 4),
             "ndcg_at_5": round(statistics.mean(ndcgs), 4),
             "hit_rate": round(statistics.mean(hits), 4),
@@ -122,7 +137,7 @@ def _benchmark(label: str, warmup: int, limit: int | None) -> dict:
 
 def _compare(paths: list[str]) -> None:
     reports = [json.loads(Path(p).read_text()) for p in paths]
-    header = f"{'strategy':16} {'p50 ms':>8} {'p95 ms':>8} {'mean ms':>8} {'recall@5':>9} {'ndcg@5':>8} {'hit':>6}"
+    header = f"{'strategy':16} {'p50 ms':>8} {'p95 ms':>8} {'mean ms':>8} {'capped r@5':>10} {'ndcg@5':>8} {'hit':>6}"
     print(header)
     print("-" * len(header))
     for r in reports:
@@ -130,14 +145,14 @@ def _compare(paths: list[str]) -> None:
         q = r["quality"]
         print(
             f"{r['label']:16} {lat['p50']:>8} {lat['p95']:>8} {lat['mean']:>8} "
-            f"{q['recall_at_5']:>9} {q['ndcg_at_5']:>8} {q['hit_rate']:>6}"
+            f"{q.get('capped_recall_at_5', 'n/a'):>10} {q['ndcg_at_5']:>8} {q['hit_rate']:>6}"
         )
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Re-ranking quality + latency benchmark")
     parser.add_argument("--label", default="run", help="Label for this configuration")
-    parser.add_argument("--benchmark", default=None, help="(unused; uses data/benchmark.jsonl)")
+    parser.add_argument("--benchmark", default="data/benchmark-v2.jsonl", help="Benchmark JSONL")
     parser.add_argument("--warmup", type=int, default=3)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--report", default=None, help="Write JSON report here")
@@ -148,7 +163,7 @@ def main(argv=None) -> int:
         _compare(args.compare)
         return 0
 
-    report = _benchmark(args.label, args.warmup, args.limit)
+    report = _benchmark(args.label, args.warmup, args.limit, args.benchmark)
     print(json.dumps(report, indent=2))
     if args.report:
         path = Path(args.report)

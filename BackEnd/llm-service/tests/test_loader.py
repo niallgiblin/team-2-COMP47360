@@ -440,7 +440,7 @@ def test_verify_file_paths_warns_missing_bm25_index_when_hybrid_enabled(monkeypa
     assert ok is True
     assert missing == []
     assert any("BM25_INDEX_PATH" in w for w in warnings)
-    assert any("falling back to dense-only" in w for w in warnings)
+    assert any("built from the corpus at startup" in w for w in warnings)
 
 
 def test_verify_file_paths_warns_incomplete_bm25_files_when_hybrid_enabled(monkeypatch, tmp_path):

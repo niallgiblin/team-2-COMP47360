@@ -142,6 +142,7 @@ jobs:
         env:
           KMP_DUPLICATE_LIB_OK: "TRUE"
           PYTHONPATH: .
+          CROSS_ENCODER_MODEL_NAME: models/cross-encoder
         run: python3 scripts/eval_ragas.py --limit 10 --mock-judge --no-delay --metrics-only
 
       - name: Upload mock eval report
@@ -178,6 +179,7 @@ jobs:
         env:
           KMP_DUPLICATE_LIB_OK: "TRUE"
           PYTHONPATH: .
+          CROSS_ENCODER_MODEL_NAME: models/cross-encoder
         run: python3 scripts/ablate_cross_encoder.py --limit 10 --metrics-only --report reports/ablation.json
 
       - name: Upload ablation report
@@ -209,28 +211,44 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Check the answer key matches its rules
+        run: python3 scripts/build_benchmark.py --check
+
+      # Exits 2 if the keyword index or cross-encoder did not load.
       - name: Run retrieval evaluation (baseline + improved)
         env:
           KMP_DUPLICATE_LIB_OK: "TRUE"
           PYTHONPATH: .
+          CROSS_ENCODER_MODEL_NAME: models/cross-encoder
         run: |
           python3 scripts/run_eval.py \
-            --threshold-recall 0.25 \
             --metrics-only \
             --baseline \
             --report reports/ci-eval.json
 
-      - name: Verify recall threshold
+      - name: Verify retrieval score
         run: |
           python3 -c "
           import json
+          FLOOR = 0.92
           with open('reports/ci-eval.json') as f:
               report = json.load(f)
-          recall = report['aggregate_recall']
-          print(f'Aggregate Recall@5: {recall}')
-          assert recall >= 0.25, f'Recall@5 {recall} is below threshold 0.25'
-          print('Recall threshold met.')
+          score = report['aggregate_capped_recall']
+          print('Components:', report['components'])
+          print(f'Capped Recall@5: {score} (floor {FLOOR})')
+          assert score >= FLOOR, f'Capped Recall@5 {score} is below {FLOOR}'
           "
+
+      - name: Check the local scope gate on unseen questions
+        env:
+          KMP_DUPLICATE_LIB_OK: "TRUE"
+          PYTHONPATH: .
+          JEV_ENABLED: "false"
+        run: |
+          python3 scripts/eval_scope_gate.py \
+            --max-false-declines 0.03 \
+            --min-caught 0.88 \
+            --report reports/scope-local.json
 
       - name: Upload evaluation report
         if: always()

@@ -57,29 +57,114 @@ flowchart LR
     J --> K["citation venue cards"]
 ```
 
-The cross-encoder is enabled in Compose (`CROSS_ENCODER_ENABLED=true`). Jev
-re-ranking is off. On the committed 96-question rerank reports, hybrid
-retrieval with no reranker is Recall@5 0.4493 at a median of 22.5 ms, and the
-cross-encoder is 0.4899 at 57.8 ms. Jev re-ranking scored 0.4889 at a median
-of 888 ms, which is why it stays off the request path. Re-ranking text also
-gets canonical `Area:` labels, so a micro-zone such as Lenox Hill is visible
-to the cross-encoder as the Upper East Side.
+The cross-encoder is enabled in Compose (`CROSS_ENCODER_ENABLED=true`) and
+re-orders the top 30 fused candidates. Jev re-ranking is off: it took a median
+of 888 ms per query in an earlier run, too slow for the request path.
+Re-ranking text also gets canonical `Area:` labels, so a micro-zone such as
+Lenox Hill is visible to the cross-encoder as the Upper East Side.
 
-With `JEV_ENABLED=true` and query analysis left off, three Jev decisions still
-run: a pre-retrieval scope cap, calibrated abstention, and a tiered
-faithfulness guardrail. Each one fails open if TypeSafe is unavailable.
+The keyword (BM25) index is not committed. If no valid saved copy exists, the
+service builds it from the corpus at startup in well under a second. `/health`
+reports `hybrid_search_enabled` and `bm25_source`.
+
+The chat model sees catalog facts and, when `GOOGLE_API_KEY` is set, live Google
+reviews. The catalog itself has ratings but no reviews. Code then removes
+"What people say" quotes that are not in the retrieved text and fixes citation
+numbers that point to the wrong venue.
+
+With `JEV_ENABLED=true`, Jev also checks each sentence of a finished answer. A
+claim it cannot confirm is quoted in a note under the answer; an invented venue
+replaces the answer with the plain venue list. On 41 new answers labeled by hand
+before seeing the results, it flagged 17: all 9 with a clear error, 3 borderline
+and 5 that were fine. The check took 0.2 to 0.3 s in a live check on 2026-12-19 (0.66 s median in
+September), after the text has streamed. Two more Jev checks are available but
+off, because each adds a similar wait before the first word: its
+scope gate (`CHAT_SCOPE_GATE_ENABLED`) and abstention
+(`JEV_ABSTENTION_ENABLED`). The local scope gate covers refusals.
+
+A Jev call gets 4 seconds in total, retry included. After 3 failures in a row it
+is skipped for 30 seconds, so an outage does not slow every chat. If Jev is down
+or returns an incomplete result, the answer is kept and marked unchecked.
+`/health` reports its state under `jev`.
 
 The generative LLM runs through the Hugging Face chat-completions API. It is not
 hosted locally by this repository.
 
 ## Evaluation
 
-The offline harness uses a 96-question benchmark across five categories and
-computes Recall@5, NDCG@5, MRR, Precision@5, and Hit Rate. A Jev judge then
-scores faithfulness, answer relevancy, and context precision. The release pass
-in `BackEnd/llm-service/reports/ragas-v2.json` scored 96/96 questions with 0
-judge failures: faithfulness 0.4069, answer relevancy 0.7225, context precision
-0.6852.
+The offline harness uses a 96-question benchmark across five categories. 69
+questions have an answer key and are scored for retrieval. The other 27 are
+reported separately: 15 should be declined, 3 ask for a feature the catalog only
+partly covers (karaoke bars with private rooms) and should be answered, 4 are
+adversarial with no correct venue, and 5 cannot be marked from the catalog.
+
+Many questions have more than five correct venues, so the main score is capped
+Recall@5: correct venues in the top five, divided by five or by the number of
+correct venues if there are fewer. Measured 2026-12-19 on 69 questions:
+
+| Setup | Capped Recall@5 | NDCG@5 | Median latency |
+|---|---|---|---|
+| Dense | 0.765 | 0.757 | 22 ms |
+| Hybrid (dense + BM25) | 0.825 | 0.834 | 25 ms |
+| Dense + cross-encoder | 0.895 | 0.902 | 58 ms |
+| **Hybrid + cross-encoder (default)** | **0.942** | **0.938** | **65 ms** |
+
+Latency is for search only, on one laptop CPU. CI runs the default setup, stops
+if the keyword index or cross-encoder did not load, and fails below 0.92.
+
+**Correction.** Earlier versions of this page gave Recall@5 of 0.4493 and
+0.4899 for hybrid search. Those runs had silently fallen back to dense-only
+search, and no-answer questions were counted as perfect scores. The old answer
+key also listed at most five venues per question, so correct results were often
+marked wrong. The old key is kept in `data/benchmark.jsonl`. On its 74
+answerable questions the current system scores 0.442. Scores from the two keys
+cannot be compared.
+
+**Limits.** The new key comes from written rules over venue tags, descriptions,
+price and zone (`data/relevance_rules.json`), not human judgments. Search reads
+much of the same text, so the score may flatter it. On the half of the
+rule-keyed questions kept out of tuning (26), the last round of search changes
+moved the score from 0.873 to 0.908, a small gain on a small sample.
+
+**Declining questions.** A local gate (`scope_gate.py`) screens each question
+before search. It needs no API key and adds about 22 ms. It has two parts: a
+rule for places outside Manhattan, and a small classifier on the embedding the
+app already computes. Jev's version is used instead when Jev is on and
+reachable.
+
+| Question set | Fair questions wrongly declined | Others caught |
+|---|---|---|
+| Written after the last change to the gate | 0 of 40 | 42 of 46 |
+| All four sets | 2 of 162 | 131 of 143 |
+
+The first row is the one to quote. The other sets were looked at once before the
+last change. All but the benchmark and probe questions were written alongside
+the gate, so real users may phrase things it has not seen. Places are matched
+from a list, so an unlisted city can get through. CI fails above 3% wrongly
+declined or below 88% caught.
+
+Some fair questions ask for something the catalog has no field for, such as
+opening hours, group size or parking. Those are answered, with a note saying
+which detail is not in the data.
+
+```bash
+cd BackEnd/llm-service
+JEV_ENABLED=false python3 scripts/eval_scope_gate.py   # measure
+python3 scripts/train_scope_gate.py                    # retrain from scope_examples.jsonl
+```
+
+A Jev judge scores generated answers for faithfulness, answer relevancy, and
+context precision. The 2026-09-23 pass in
+`BackEnd/llm-service/reports/ragas-v2.json` scored 96/96 questions with 0 judge
+failures: faithfulness 0.4069, answer relevancy 0.7225, context precision
+0.6852. It predates the changes above, did not record whether the keyword index
+was loaded, and has not been re-run.
+
+```bash
+cd BackEnd/llm-service
+python3 scripts/build_benchmark.py --check        # answer key matches its rules
+PYTHONPATH=. python3 scripts/run_eval.py --baseline --metrics-only
+```
 
 These results are directional measurements on a small internal benchmark, not a
 claim of production relevance quality. The score files live under
@@ -167,8 +252,8 @@ Run the production-style smoke check when Docker is available:
 bash scripts/compose-smoke.sh --teardown
 ```
 
-As of 2026-09-23 on the `jev` branch, the LLM pytest suite passes
-(562 passed, 32 skipped) and the busyness suite passes (20 passed, 1 skipped).
+The LLM pytest suite passes (635 passed, 32 skipped, 2026-12-19). The busyness
+suite last ran on 2026-09-23 (20 passed, 1 skipped).
 
 ## Operational qualifications
 

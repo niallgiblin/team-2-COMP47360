@@ -426,7 +426,7 @@ class TestEvalRunnerCLI:
         assert args.threshold_recall == 0.60
         assert args.threshold_abstention == 0.70
         assert args.report is None
-        assert "benchmark.jsonl" in args.benchmark
+        assert "benchmark-v2.jsonl" in args.benchmark
 
     def test_parse_args_custom(self):
         _, _parse_args = self._import_main_and_load()
@@ -523,8 +523,10 @@ def _make_mock_result(vid, name, similarity=0.85, zone="East Village"):
     }
 
 
-def _make_chat_mock(citations=None):
+def _make_chat_mock(citations=None, scope_action="allow"):
     """Build a mock chat_service module with format_retrieval_context configured.
+
+    *scope_action* is what the scope gate decides for every question.
 
     Default citations match a single result from _make_mock_result.
     """
@@ -532,6 +534,7 @@ def _make_chat_mock(citations=None):
         citations = [{"venue_id": 1, "name": "Test Venue", "snippet": "a bar"}]
     m = mock.MagicMock()
     m.format_retrieval_context.return_value = ("context string", citations)
+    m.resolve_scope_decision.return_value = mock.Mock(action=scope_action)
     return m
 
 
@@ -580,8 +583,8 @@ class TestAbstentionDetection:
         assert result["passed"] is True
         assert result["num_results"] == 0
 
-    def test_abstention_high_score_results_fails(self):
-        """Abstention with high-similarity results must fail."""
+    def test_abstention_fails_when_the_gate_allows_the_question(self):
+        """Answering a question that should be declined must fail."""
         fn = self._import_run_question()
         svc = _MockSearchService(results=[
             _make_mock_result(1, "Joe's Pizza", similarity=0.85),
@@ -595,15 +598,14 @@ class TestAbstentionDetection:
         with mock.patch.dict(sys.modules, {"chat_service": _make_chat_mock()}):
             result = fn(entry, svc, threshold_recall=0.60)
         assert result["passed"] is False, (
-            f"abstention with high-score results must fail; got passed={result['passed']}"
+            f"abstention must fail when the gate allows; got passed={result['passed']}"
         )
 
-    def test_abstention_low_score_results_passes(self):
-        """Abstention with results all below 0.3 similarity must pass."""
+    def test_abstention_passes_when_the_gate_declines(self):
+        """The gate decides, however high the search results score."""
         fn = self._import_run_question()
         svc = _MockSearchService(results=[
-            _make_mock_result(1, "Joe's Pizza", similarity=0.15),
-            _make_mock_result(2, "Mario's", similarity=0.10),
+            _make_mock_result(1, "Joe's Pizza", similarity=0.85),
         ])
 
         entry = {
@@ -611,30 +613,10 @@ class TestAbstentionDetection:
             "query": "best pizza in Chicago", "expected_venue_ids": [],
             "filters": None,
         }
-        with mock.patch.dict(sys.modules, {"chat_service": _make_chat_mock()}):
+        chat = _make_chat_mock(scope_action="decline_off_topic")
+        with mock.patch.dict(sys.modules, {"chat_service": chat}):
             result = fn(entry, svc, threshold_recall=0.60)
-        assert result["passed"] is True, (
-            f"abstention with all scores < 0.3 must pass; got passed={result['passed']}"
-        )
-
-    def test_abstention_mixed_scores_fails(self):
-        """Abstention with one result ≥ 0.3 among low scores must fail."""
-        fn = self._import_run_question()
-        svc = _MockSearchService(results=[
-            _make_mock_result(1, "Joe's Pizza", similarity=0.15),
-            _make_mock_result(2, "Mario's", similarity=0.45),
-        ])
-
-        entry = {
-            "id": "Q034", "category": "abstention",
-            "query": "best pizza in Chicago", "expected_venue_ids": [],
-            "filters": None,
-        }
-        with mock.patch.dict(sys.modules, {"chat_service": _make_chat_mock()}):
-            result = fn(entry, svc, threshold_recall=0.60)
-        assert result["passed"] is False, (
-            f"abstention with one score ≥ 0.3 must fail; got passed={result['passed']}"
-        )
+        assert result["passed"] is True
 
 
 # ── Filtered search pass-through tests ─────────────────────────────────────

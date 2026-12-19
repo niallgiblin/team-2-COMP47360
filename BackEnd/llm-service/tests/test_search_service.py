@@ -591,26 +591,42 @@ def test_hybrid_search_preserves_filters():
         assert "Greenwich" in r["zone"]
 
 
-def test_bm25_startup_load_failure_falls_back_to_dense_only(monkeypatch):
-    """When HYBRID_SEARCH_ENABLED=true and BM25 path is invalid, service starts with dense-only fallback."""
+def test_bm25_missing_index_is_built_from_corpus(monkeypatch):
+    """A fresh checkout has no saved BM25 index, so startup builds one."""
     import config
 
     monkeypatch.setattr(config, "HYBRID_SEARCH_ENABLED", True)
     monkeypatch.setattr(config, "BM25_INDEX_PATH", "/nonexistent/bm25/path")
 
-    df = _FakeDf(_tiny_rows())
-    embeddings = _tiny_embeddings()
-
-    # Service starts successfully despite BM25 load failure.
+    df = pytest.importorskip("pandas").DataFrame(_tiny_rows())
     service = SearchService.from_startup(
-        df,
-        embeddings,
-        encoder=_FakeEncoder([1, 0, 0, 0]),
+        df, _tiny_embeddings(), encoder=_FakeEncoder([1, 0, 0, 0])
+    )
+
+    assert service._bm25_source == "corpus-built"
+    assert service._bm25_index.doc_count == len(_tiny_rows())
+    result = service.search_with_metadata("test query", limit=2)
+    assert result.effective_mode != "dense"
+    assert result.degradation is None
+
+
+def test_bm25_build_failure_still_serves_dense_results(monkeypatch):
+    """If the build fails too, the app stays up on dense-only search."""
+    import config
+    import search_service as module
+
+    monkeypatch.setattr(config, "HYBRID_SEARCH_ENABLED", True)
+    monkeypatch.setattr(config, "BM25_INDEX_PATH", "/nonexistent/bm25/path")
+
+    def _boom(_df):
+        raise RuntimeError("no text")
+
+    monkeypatch.setattr(module, "build_bm25_index", _boom)
+    service = SearchService.from_startup(
+        _FakeDf(_tiny_rows()), _tiny_embeddings(), encoder=_FakeEncoder([1, 0, 0, 0])
     )
     assert service._bm25_index is None
-    # Verify search still works (dense-only fallback).
-    results = service.search("test query", limit=2)
-    assert isinstance(results, list)
+    assert isinstance(service.search("test query", limit=2), list)
 
 
 # ---------------------------------------------------------------------------

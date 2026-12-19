@@ -1,17 +1,25 @@
 {
   "label": "none",
   "strategy": "none",
-  "queries": 96,
+  "benchmark": "benchmark-v2.jsonl",
+  "components": {
+    "bm25": true,
+    "bm25_source": "corpus-built",
+    "cross_encoder": false,
+    "index_source": "npy-built"
+  },
+  "queries": 69,
   "latency_ms": {
-    "mean": 22.7,
-    "p50": 22.5,
-    "p95": 25.1,
-    "p99": 25.8,
-    "max": 26.1
+    "mean": 30.4,
+    "p50": 24.9,
+    "p95": 43.7,
+    "p99": 150.7,
+    "max": 162.0
   },
   "quality": {
-    "recall_at_5": 0.4493,
-    "ndcg_at_5": 0.4357,
-    "hit_rate": 0.5938
+    "capped_recall_at_5": 0.8246,
+    "recall_at_5": 0.3343,
+    "ndcg_at_5": 0.8341,
+    "hit_rate": 0.971
   }
 }

@@ -149,6 +149,10 @@ def _init_search_service():
     logger.info("Building SearchService")
     svc = SearchService.from_startup(df=df, embeddings=embeddings, encoder=model)
     logger.info("Ready — index_source=%s", svc._index_source)
+    sys.path.insert(0, str(_PROJECT_ROOT / "scripts"))
+    from run_eval import require_components
+
+    require_components(svc)
     return svc
 
 

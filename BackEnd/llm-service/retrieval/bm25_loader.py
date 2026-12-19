@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from bm25_index import Bm25Index
+from bm25_index import BM25_VERSION, Bm25Index
 from venue_corpus.manifest import load_manifest
 
 logger = logging.getLogger("bm25_loader")
@@ -179,7 +179,7 @@ def write_bm25_metadata(
         "build_timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "corpus_checksum": corpus_checksum,
         "row_count": row_count,
-        "bm25_version": "1.0.0",
+        "bm25_version": BM25_VERSION,
         "index_type": "bm25",
         "parameters": {
             "k1": 1.5,
@@ -245,6 +245,12 @@ def load_bm25_index(
         metadata["bm25_version"],
         metadata["index_type"],
     )
+
+    if metadata["bm25_version"] != BM25_VERSION:
+        raise Bm25LoadError(
+            f"BM25 index version {metadata['bm25_version']} does not match "
+            f"the code's version {BM25_VERSION}"
+        )
 
     # 2. Validate checksum against manifest if provided.
     if manifest_path:

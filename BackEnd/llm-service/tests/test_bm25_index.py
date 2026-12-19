@@ -621,3 +621,39 @@ class TestBm25LoadErrorPaths:
 
             with pytest.raises(Bm25LoadError, match="missing required keys"):
                 load_bm25_index(index_dir, manifest_path=manifest_path)
+
+
+class TestPlurals:
+    """Plural queries must match singular venue tags."""
+
+    def test_plurals_share_a_token(self):
+        for plural, singular in (
+            ("bars", "bar"), ("galleries", "gallery"), ("lunches", "lunch"),
+        ):
+            assert _tokenize(plural) == _tokenize(singular)
+
+    def test_non_plurals_are_untouched(self):
+        assert _tokenize("jazz glass campus tennis gas") == [
+            "jazz", "glass", "campus", "tennis", "gas",
+        ]
+
+    def test_plural_query_finds_singular_document(self):
+        index = Bm25Index(["rooftop bar", "art museum"])
+        assert [i for i, _ in index.search("rooftops bars")] == [0]
+
+
+def test_saved_index_from_older_tokenizer_is_rejected(tmp_path):
+    import json
+
+    from retrieval.bm25_loader import (
+        Bm25LoadError, load_bm25_index, save_bm25_index, write_bm25_metadata,
+    )
+
+    save_bm25_index(Bm25Index(["rooftop bar"]), tmp_path)
+    meta = tmp_path / "metadata.json"
+    write_bm25_metadata(meta, "abc", 1)
+    data = json.loads(meta.read_text())
+    data["bm25_version"] = "1.0.0"
+    meta.write_text(json.dumps(data))
+    with pytest.raises(Bm25LoadError, match="version"):
+        load_bm25_index(tmp_path, None)

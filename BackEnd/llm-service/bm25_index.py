@@ -39,19 +39,34 @@ _STOP_WORDS: frozenset[str] = frozenset(
 _WORD_RE = re.compile(r"\b\w+\b")
 
 
+# Bump when tokenization changes. Saved indexes with another version are rebuilt.
+BM25_VERSION = "1.1.0"
+
+
+def _singular(token: str) -> str:
+    """Strip common plural endings so "bars" matches a venue tagged "bar"."""
+    if len(token) <= 3 or not token.endswith("s") or token.endswith(("ss", "us", "is")):
+        return token
+    if token.endswith("ies"):
+        return token[:-3] + "y"
+    if token.endswith(("ches", "shes", "xes", "sses")):
+        return token[:-2]
+    return token[:-1]
+
+
 def _tokenize(text: str) -> list[str]:
-    """Lowercase, extract word-boundary tokens, and remove stop words.
+    """Lowercase, extract word-boundary tokens, drop stop words and plurals.
 
     Args:
         text: Raw input text.
 
     Returns:
-        List of lowercased, non-stop-word tokens.
+        List of lowercased, singular, non-stop-word tokens.
     """
     if not text:
         return []
     tokens = _WORD_RE.findall(text.lower())
-    return [t for t in tokens if t not in _STOP_WORDS]
+    return [_singular(t) for t in tokens if t not in _STOP_WORDS]
 
 
 class Bm25Index:
@@ -89,11 +104,9 @@ class Bm25Index:
             return
 
         # Tokenize all documents and build term frequencies.
-        tokenized_docs: list[list[str]] = []
         doc_lengths_list: list[int] = []
         for doc in documents:
             tokens = _tokenize(doc)
-            tokenized_docs.append(tokens)
             doc_lengths_list.append(len(tokens))
             self._doc_term_freqs.append(dict(Counter(tokens)))
 
@@ -102,13 +115,10 @@ class Bm25Index:
 
         # Compute IDF for each unique term in the corpus.
         N = self._doc_count
-        for tokens in tokenized_docs:
-            for term in set(tokens):
-                if term in self._idf:
-                    continue
-                n = sum(1 for tf in self._doc_term_freqs if term in tf)
-                # Standard BM25 IDF: ln((N - n + 0.5) / (n + 0.5) + 1)
-                self._idf[term] = math.log((N - n + 0.5) / (n + 0.5) + 1)
+        doc_freqs = Counter(term for tf in self._doc_term_freqs for term in tf)
+        for term, n in doc_freqs.items():
+            # Standard BM25 IDF: ln((N - n + 0.5) / (n + 0.5) + 1)
+            self._idf[term] = math.log((N - n + 0.5) / (n + 0.5) + 1)
 
     @property
     def doc_count(self) -> int:
